@@ -33,9 +33,9 @@ Vendored skills (procedures that plug into a fleet step): `tdd`, `codebase-desig
 
 `lead`: load `fleet-workflow` and `coding-guidelines` at the start of every session, and the others when the work needs them. In a project without `project-tools`, load `fleet-setup` first.
 
-## Python
+## Languages and versions
 
-All Python code targets Python 3.13 or newer. Use `uv` for environments and commands (Security has the install rules); scan Python with semgrep `p/python` as well.
+Write code for the languages and versions the project declares in its own config (for example `requires-python`, `package.json` `engines`, `go.mod`, `rust-toolchain.toml`); `project-tools` lists them. Change a declared version only when the plan says so. Python projects use `uv` for environments and commands (Security has the install rules). Scan each language with the semgrep config `project-tools` names for it.
 
 ## Agent-to-agent communication (Caveman)
 

@@ -7,6 +7,11 @@ description: This project's check commands (lint, types, tests), semgrep languag
 
 Fleet-wide MCP servers and web access are in `fleet-tools`. This file is owned by the project; `fleet-setup` fills it in and the kit never overwrites it.
 
+## Languages
+
+<!-- fleet-setup: one line per language, with the version the project declares and where. -->
+- TODO (e.g. Python >=3.12, from `pyproject.toml` `requires-python`)
+
 ## Checks
 
 <!-- fleet-setup: replace each line with the exact command, run from the project root. -->

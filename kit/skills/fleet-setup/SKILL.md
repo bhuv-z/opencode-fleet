@@ -11,6 +11,7 @@ description: One-time tailoring of the opencode-fleet kit to this project. Fills
 
 Read the manifest files (`pyproject.toml`, `package.json`, `Cargo.toml`, `go.mod` and so on), the CI config, `README.md`, `CONTRIBUTING.md` and any existing lint, type or test config. Note:
 - languages and their versions;
+- each language the project uses and the version its config declares (`requires-python` or `.python-version`, `package.json` `engines` or `.nvmrc`, `go.mod`, `rust-toolchain.toml` and so on; if the config declares none, the version its lockfile, CI or Dockerfile uses);
 - the exact lint, format, type-check and test commands, split into unit and integration where the project does;
 - shared services the tests or app need (databases, ports, local model servers, browsers);
 - project-only CLIs and data;
@@ -29,7 +30,7 @@ Below the `<!-- fleet:end -->` marker, add only what is true for this project al
 - extra documentation files and who writes them (`scribe`);
 - project-only workflow rules.
 
-Never edit between the fleet markers; the kit replaces that block on update. If the project uses Python, `install.py` has already raised it to Python 3.13 or newer (`pyproject.toml`, `.python-version`, `uv.lock`). Run the project's checks on the new version and list new failures, plus any files the installer reported as still naming an older Python, under Open issues. Fixing them is a normal task.
+Never edit between the fleet markers; the kit replaces that block on update. If the declared versions disagree (for example `requires-python` against the ruff target or the CI matrix), list that under Open issues; do not change versions during setup.
 
 ## 4. Project config overlay
 

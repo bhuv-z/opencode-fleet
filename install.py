@@ -6,18 +6,12 @@
 Kit-owned files are replaced on every run. Project-owned files are created
 only when missing and never overwritten. Writes only inside <project-dir>.
 Standard library only.
-
-A Python project (one with pyproject.toml) is moved to Python 3.13 or newer
-first: requires-python, tool targets and .python-version are raised, then
-`uv lock` re-resolves. If that cannot be done safely, nothing is written.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
-import re
 import shutil
 import subprocess
 import sys
@@ -45,93 +39,6 @@ GITIGNORE_BLOCK = """# fleet:begin (opencode-fleet: track the kit, ignore plans 
 !.opencode/fleet.lock
 # fleet:end
 """
-
-PY_MIN = (3, 13)
-PY_FLOOR = f"{PY_MIN[0]}.{PY_MIN[1]}"
-VERSION_SPEC = re.compile(r"[\s\d.<>=~^*,!]+")
-SPEC_CLAUSE = re.compile(r"(>=|<=|==|~=|!=|>|<|\^)?\s*(\d+)(?:\.(\d+))?((?:\.[\d*]+)*)")
-# Modules removed from the standard library in 3.13 (PEP 594, lib2to3).
-REMOVED_STDLIB = re.compile(
-    r"^\s*(?:import|from)\s+(aifc|audioop|cgi|cgitb|chunk|crypt|imghdr|mailcap|msilib|nis|nntplib"
-    r"|ossaudiodev|pipes|sndhdr|spwd|sunau|telnetlib|uu|xdrlib|lib2to3)\b",
-    re.MULTILINE,
-)
-OLD_PY_MENTION = re.compile(r"(?i)(python|py)[\s:=\-_\"'v]*3\.([0-9]|1[0-2])(?![0-9])")
-SKIP_DIRS = {"node_modules", "__pycache__", "venv", "site-packages", "build", "dist"}
-
-
-def bump_spec(spec: str) -> str | None:
-    """Raise a Python version specifier to the 3.13 floor.
-
-    Returns the spec unchanged when it already allows only 3.13+, the raised
-    spec when only its lower bound is too old, or None when it cannot be raised
-    safely (an upper bound or exact pin below 3.13).
-    """
-    if not VERSION_SPEC.fullmatch(spec):
-        return spec  # not a version specifier; leave it alone
-    sep = ", " if ", " in spec else ","
-    out: list[str] = []
-    has_lower = changed = False
-    for clause in (c.strip() for c in spec.split(",")):
-        if not clause:
-            continue
-        m = SPEC_CLAUSE.fullmatch(clause)
-        if not m:
-            return None
-        op = m.group(1) or "=="
-        ver = (int(m.group(2)), int(m.group(3) or 0))
-        too_old = ver < PY_MIN
-        if op in (">=", ">", "^", "~="):
-            has_lower = True
-            if op == "~=" and m.group(4) and too_old:
-                return None  # ~=3.12.1 caps below 3.13
-            changed = changed or too_old
-            out.append(("^" if op == "^" else ">=") + PY_FLOOR if too_old else clause)
-        elif op == "<":
-            if ver <= PY_MIN:
-                return None
-            out.append(clause)
-        elif op == "<=":
-            if too_old:
-                return None
-            out.append(clause)
-        elif op == "!=":
-            out.append(clause)
-        else:  # ==
-            if too_old:
-                return None
-            has_lower = True
-            out.append(clause)
-    if not has_lower:
-        out.insert(0, ">=" + PY_FLOOR)
-        changed = True
-    return sep.join(out) if changed else spec
-
-
-def upgrade_pyproject(text: str) -> tuple[str, list[str]]:
-    """Raise the Python floor in pyproject.toml text. Returns (new text, problems)."""
-    out: list[str] = []
-    problems: list[str] = []
-    for line in text.splitlines(keepends=True):
-        m = re.match(r"""(\s*(?:requires-python|python)\s*=\s*)(["'])(.*?)\2""", line)
-        if m:
-            spec = bump_spec(m.group(3))
-            if spec is None:
-                problems.append(f"pyproject.toml: {line.strip()}")
-            elif spec != m.group(3):
-                line = line[: m.start(3)] + spec + line[m.end(3) :]
-        elif re.match(r"\s*target-version\s*=", line):  # ruff (string) or black (list)
-            if any(int(x) < PY_MIN[1] for x in re.findall(r"py3(\d+)", line)):
-                if "[" in line:
-                    line = re.sub(r"\[.*\]", f'["py3{PY_MIN[1]}"]', line, count=1)
-                else:
-                    line = re.sub(r"py3\d+", f"py3{PY_MIN[1]}", line, count=1)
-        else:
-            m = re.match(r"""(\s*(?:python_version|pythonVersion)\s*=\s*)(["'])3\.(\d+)\2""", line)
-            if m and int(m.group(3)) < PY_MIN[1]:  # mypy, pyright
-                line = line[: m.start(2)] + f'"{PY_FLOOR}"' + line[m.end() :]
-        out.append(line)
-    return "".join(out), problems
 
 
 def strip_jsonc(text: str) -> str:
@@ -238,106 +145,7 @@ class Installer:
         if path.exists() and self.act(f"remove {path.relative_to(self.project)} (dropped from kit)"):
             shutil.rmtree(path) if path.is_dir() else path.unlink()
 
-    def python_upgrade(self) -> None:
-        """Move a Python project to 3.13+. Exits before any write if that is not safe."""
-        pyproject = self.project / "pyproject.toml"
-        if not pyproject.exists():
-            return
-        old_text = pyproject.read_text(encoding="utf-8")
-        new_text, problems = upgrade_pyproject(old_text)
-        if problems:
-            sys.exit(
-                f"cannot raise this project to Python {PY_FLOOR}+ automatically. Fix these by hand, "
-                "then rerun install.py:\n  " + "\n  ".join(problems)
-            )
-        pv = self.project / ".python-version"
-        pv_old = pv.read_text(encoding="utf-8") if pv.exists() else None
-        pv_new = pv_old
-        if pv_old is None:
-            # Without a pin uv builds on the newest Python it finds, which many
-            # packages do not support yet; pin the floor version instead.
-            pv_new = PY_FLOOR + "\n"
-        else:
-            m = re.match(r"\s*3\.(\d+)", pv_old)
-            if m and int(m.group(1)) < PY_MIN[1]:
-                pv_new = PY_FLOOR + "\n"
-        if new_text == old_text and pv_new == pv_old:
-            self.scan_python()
-            return
-
-        self.write(pyproject, new_text)
-        if pv_new is not None and pv_new != pv_old:
-            self.write(pv, pv_new)
-        if (self.project / "uv.lock").exists() and self.act(f"run `uv lock` for Python {PY_FLOOR}+"):
-            uv = shutil.which("uv")
-            result = (
-                subprocess.run([uv, "lock"], check=False, cwd=self.project, capture_output=True, text=True)
-                if uv
-                else None
-            )
-            if result is None or result.returncode != 0:
-                pyproject.write_text(old_text, encoding="utf-8")
-                if pv_old is not None:
-                    pv.write_text(pv_old, encoding="utf-8")
-                elif pv.exists():
-                    pv.unlink()
-                detail = "uv not found on PATH" if result is None else result.stderr.strip()[-2000:]
-                sys.exit(
-                    f"`uv lock` failed after raising the project to Python {PY_FLOOR}; "
-                    f"pyproject.toml and .python-version restored, nothing else written.\n{detail}"
-                )
-        self.notes.append(
-            f"Python floor raised to {PY_FLOOR}. uv rebuilds .venv on {PY_FLOOR} at the next `uv run`; "
-            "run the project's checks and fix new findings (ruff/mypy now target the new version)."
-        )
-        self.scan_python()
-
-    def scan_python(self) -> None:
-        """Report files the installer cannot convert safely: build/CI/docs and removed stdlib imports."""
-        old_mentions: list[str] = []
-        removed: list[str] = []
-        for root, dirs, files in os.walk(self.project):
-            dirs[:] = [d for d in dirs if not d.startswith(".") and d not in SKIP_DIRS]
-            rel_root = Path(root).relative_to(self.project)
-            for name in files:
-                rel = rel_root / name
-                low = name.lower()
-                path = Path(root) / name
-                if low.endswith(".py"):
-                    try:
-                        hit = REMOVED_STDLIB.search(path.read_text(encoding="utf-8", errors="ignore"))
-                    except OSError:
-                        continue
-                    if hit:
-                        removed.append(f"{rel} ({hit.group(1)})")
-                elif (
-                    low.startswith("dockerfile")
-                    or low in {"runtime.txt", "tox.ini", "setup.cfg", ".tool-versions", "noxfile.py"}
-                    or (rel_root == Path(".") and low.startswith("readme"))
-                ):
-                    try:
-                        if OLD_PY_MENTION.search(path.read_text(encoding="utf-8", errors="ignore")):
-                            old_mentions.append(str(rel))
-                    except OSError:
-                        continue
-        workflows = self.project / ".github" / "workflows"
-        if workflows.is_dir():
-            for path in workflows.glob("*.y*ml"):
-                if OLD_PY_MENTION.search(path.read_text(encoding="utf-8", errors="ignore")):
-                    old_mentions.append(str(path.relative_to(self.project)))
-        if old_mentions:
-            self.notes.append(
-                f"these files still name a Python older than {PY_FLOOR}; update them by hand: "
-                + ", ".join(sorted(set(old_mentions)))
-            )
-        if removed:
-            self.notes.append(
-                f"these modules were removed from the standard library in {PY_FLOOR}; replace them: "
-                + ", ".join(removed)
-            )
-
     def run(self, gitignore: bool) -> None:
-        self.python_upgrade()
         lock_path = self.oc / "fleet.lock"
         old = json.loads(lock_path.read_text()) if lock_path.exists() else {"agents": [], "skills": []}
 
