@@ -20,7 +20,7 @@ MCP servers and what they need:
 | Server | Needs | Install |
 |---|---|---|
 | serena, semgrep | `uv` / `uvx` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` (review the script first) |
-| playwright, shadcn | Node.js (`npx`) | from [nodejs.org](https://nodejs.org) or your package manager |
+| shadcn | Node.js (`npx`) | from [nodejs.org](https://nodejs.org) or your package manager |
 | codebase-memory | `codebase-memory-mcp` on PATH | see its project's release page |
 | sqz | `sqz-mcp` on PATH | see its project's release page |
 | roamr-visible, roamr-headless | `roamr-mcp` on PATH, plus Brave | `uv tool install "git+https://github.com/bhuv-z/roamr-mcp@v0.9.7"` |
@@ -39,7 +39,7 @@ Optional machine-wide plugins that work well with the kit: [caveman](https://git
 | `.opencode/opencode.jsonc` (generated) | `.opencode/opencode.project.jsonc` (optional overlay) |
 | The marked block in `AGENTS.md`, the marked block in `.gitignore`, `.opencode/fleet.lock` | Everything else |
 
-To change config for one project, such as turning on playwright, put it in `.opencode/opencode.project.jsonc` and rerun `install.py`. Objects merge and lists append, so overlay permission rules come last and win.
+To change config for one project, such as turning on shadcn, put it in `.opencode/opencode.project.jsonc` and rerun `install.py`. Objects merge and lists append, so overlay permission rules come last and win.
 
 The `.gitignore` block tracks the kit files and ignores plans and caches. Skip it with `--no-gitignore`.
 

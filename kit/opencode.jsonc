@@ -30,11 +30,6 @@
         "type": "local",
         "command": ["sqz-mcp", "--transport", "stdio"]
       },
-      "playwright": {
-        "type": "local",
-        "command": ["npx", "-y", "@playwright/mcp@0.0.87"],
-        "disabled": true
-      },
       "shadcn": {
         "type": "local",
         "command": ["npx", "-y", "shadcn@4.24.1", "mcp"],

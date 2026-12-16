@@ -1,6 +1,6 @@
 ---
 name: Fleet tools
-description: MCP servers every fleet project has (codebase-memory, serena, semgrep, context7, deepwiki, sqz, drawio, playwright, shadcn, roamr) and web access. Load before code search, refactors, security scans, library docs, diagrams, browser work or the web.
+description: MCP servers every fleet project has (codebase-memory, serena, semgrep, context7, deepwiki, sqz, drawio, shadcn, roamr) and web access. Load before code search, refactors, security scans, library docs, diagrams, browser work or the web.
 ---
 
 # Fleet tools
@@ -18,9 +18,8 @@ Project-specific commands (tests, lint, types, services) are in `project-tools`.
 | Questions about public GitHub repos | deepwiki |
 | Compressing large output to save context | sqz |
 | Diagrams | drawio |
-| Browser/UI testing | playwright (off unless the project turns it on) |
 | UI components | shadcn (off unless the project turns it on) |
-| Browsing, search and screenshots | roamr-headless; roamr-visible only when the user asks to see the browser |
+| Browsing, search, screenshots and UI checks (local apps once the user runs `roamr-mcp allow localhost:<port>`) | roamr-headless; roamr-visible only when the user asks to see the browser |
 
 - Unfamiliar repo: index with codebase-memory before reading files broadly.
 - Refactor: check impact with codebase-memory, edit with serena, run tests, then semgrep.

@@ -33,13 +33,13 @@ Never edit between the fleet markers; the kit replaces that block on update. If 
 
 ## 4. Project config overlay
 
-If the project needs config the kit does not set, such as turning on the playwright or shadcn MCP server, write it to `.opencode/opencode.project.jsonc` (for example `{ "mcp": { "servers": { "playwright": { "disabled": false } } } }`) and ask the user to rerun `install.py`, which merges it into `opencode.jsonc`. Never edit `opencode.jsonc` directly.
+If the project needs config the kit does not set, such as turning on the shadcn MCP server, write it to `.opencode/opencode.project.jsonc` (for example `{ "mcp": { "servers": { "shadcn": { "disabled": false } } } }`) and ask the user to rerun `install.py`, which merges it into `opencode.jsonc`. Never edit `opencode.jsonc` directly.
 
 ## 5. Verify
 
 Ask the user to run `opencode reload`, then check:
 1. `opencode debug agents --standalone` lists every fleet agent without errors.
-2. `opencode mcp list` (or the session's MCP status) shows each enabled server connected. A server that fails to start usually means its program is not on the OpenCode service's PATH.
+2. Your own tool list includes tools from every enabled MCP server in `opencode.jsonc` (roamr-visible may be hidden by your permissions). `opencode mcp list` is not reliable for this. A server with no tools usually means its program is not on the OpenCode service's PATH; tell the user which one.
 3. One `scout` subagent call that lists its advertised skill IDs shows `fleet-docs`, `fleet-tools`, `project-tools` and `research` and no other fleet or vendored skill.
 
 ## 6. Report to the user
