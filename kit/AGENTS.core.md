@@ -1,7 +1,7 @@
 <!-- fleet:begin (opencode-fleet kit; edits here are replaced on update) -->
 ## Agent Roles and Delegation
 
-Find your role below. Each role is an OpenCode agent in `.opencode/agents/`; its model and permissions are set there. Choose agents by ID, never by model.
+Find your role below. Each role is an OpenCode agent in `.opencode/agents/`; its model is set there. Permissions are shared by all agents and live in `.opencode/opencode.jsonc`. Choose agents by ID, never by model.
 
 ROLES
 - `lead` (main session): drafts the plan, sends it with the critique to `arbiter`, hands the final plan to `coordinator`, forwards the review packet to `arbiter`, talks to the user, commits after approval. Does not implement or run steps, except trivial tasks.
@@ -19,7 +19,7 @@ ROLES
 
 ## Skills
 
-Detailed rules live in OpenCode skills in `.opencode/skills/`. Load a skill with the `skill` tool before the work it covers; your agent prompt names yours, and permissions hide the rest. References such as "rule 6", "step 2h" or "ROUTING" point to `fleet-workflow`.
+Detailed rules live in OpenCode skills in `.opencode/skills/`. Load a skill with the `skill` tool before the work it covers; your agent prompt names yours; load only those. References such as "rule 6", "step 2h" or "ROUTING" point to `fleet-workflow`.
 
 Fleet skills:
 - `fleet-workflow`: routing, workflow steps and rules 1-17.

@@ -51,13 +51,19 @@ To update a project, pull this repo and rerun `install.py`. Kit files removed fr
 - Vendored from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): `tdd`, `codebase-design`, `diagnosing-bugs`, `code-review`, `research`, `grill-me`, `grilling`, `pr`, `retro`, `handoff`, `writing-for-agents`.
 - `principles` bundles selected principles from [backnotprop/pstack](https://github.com/backnotprop/pstack) (MIT).
 
-Each agent sees only its own skills. `vendor.py` refreshes the vendored skills from the pinned commits; review the diff before committing.
+Each agent's prompt names the skills it loads. `vendor.py` refreshes the vendored skills from the pinned commits; review the diff before committing.
 
 ## Permissions
 
-Every agent is denied file access outside the project (except `/tmp`) and shell commands whose arguments point outside it: home paths, `..`, system folders, other drives under `/mnt`, and `git -C`. The list matches paths, so `cat`, `cp` or `git` inside the project still work.
+All permission rules live in `kit/opencode.jsonc` and apply to every agent. Agent files hold no rules: only description, mode, model and the role prompt, which says what the role may do.
 
-To allow one of these for a while, change that rule's `deny` to `ask` (or delete it) in the agent's file under `.opencode/agents/`. The agent file wins over `opencode.jsonc`. The next install restores the rule.
+The shared rules deny file access outside the project (except `/tmp`) and shell commands whose arguments point outside it: home paths, `..`, system folders, other drives under `/mnt`, and `git -C`. The list matches paths, so `cat`, `cp` or `git` inside the project still work.
+
+To allow one of these in a project, add a rule to `.opencode/opencode.project.jsonc` and rerun `install.py`. Overlay rules come after the kit's, so they win, and they survive updates:
+
+```jsonc
+{ "permissions": [ { "action": "shell", "resource": "cat /etc/hosts", "effect": "ask" } ] }
+```
 
 ## Known limits
 

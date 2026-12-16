@@ -52,6 +52,7 @@
   "permissions": [
     { "action": "websearch", "resource": "*", "effect": "deny" },
     { "action": "webfetch", "resource": "*", "effect": "deny" },
+    { "action": "roamr-visible_*", "resource": "*", "effect": "deny" },
     { "action": "external_directory", "resource": "*", "effect": "deny" },
     { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
     { "action": "shell", "resource": "* ~*", "effect": "deny" },

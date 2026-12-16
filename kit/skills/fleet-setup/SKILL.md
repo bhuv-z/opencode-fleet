@@ -40,8 +40,8 @@ If the project needs config the kit does not set, such as turning on the shadcn 
 
 Ask the user to run `opencode reload`, then check:
 1. `opencode debug agents --standalone` lists every fleet agent without errors.
-2. Your own tool list includes tools from every enabled MCP server in `opencode.jsonc` (roamr-visible may be hidden by your permissions). `opencode mcp list` is not reliable for this. A server with no tools usually means its program is not on the OpenCode service's PATH; tell the user which one.
-3. One `scout` subagent call that lists its advertised skill IDs shows `fleet-docs`, `fleet-tools`, `project-tools` and `research` and no other fleet or vendored skill.
+2. Your own tool list includes tools from every enabled MCP server in `opencode.jsonc` (except roamr-visible, which the config denies). `opencode mcp list` is not reliable for this. A server with no tools usually means its program is not on the OpenCode service's PATH; tell the user which one.
+3. One `runner-fast` subagent call that runs `ls ../` is refused with `Permission denied: shell`.
 
 ## 6. Report to the user
 
