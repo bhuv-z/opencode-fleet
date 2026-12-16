@@ -11,6 +11,12 @@ opencode reload
 
 `fleet-setup` reads the project, fills in its check commands and project rules, and verifies the agents, skills and MCP servers.
 
+## Python 3.13
+
+The kit requires Python 3.13 or newer. In a project with a `pyproject.toml`, `install.py` first raises every version setting below 3.13: `requires-python`, Poetry's `python`, ruff and black `target-version`, mypy `python_version`, pyright `pythonVersion` and `.python-version`. It writes `.python-version` with 3.13 if the file is missing, because without a pin uv builds on the newest Python it finds, which many packages do not support yet. Then it runs `uv lock`. uv rebuilds `.venv` on 3.13 at the next `uv run`.
+
+If a setting can't be raised safely (an upper bound or exact pin below 3.13), or `uv lock` fails, the installer restores the files and stops without writing anything else. It doesn't edit Dockerfiles, CI workflows, `tox.ini`, `setup.cfg`, `runtime.txt` or the README; it lists any that name an older Python, and any imports of modules removed in 3.13. `--dry-run` shows the changes first.
+
 ## Requirements
 
 Linux or WSL2, Python 3 (for `install.py`), and OpenCode v2 with these model providers configured: `claude-agent`, `openai`, `deepseek` and `lmstudio` (a local Qwen model). The agent files name the models; edit `kit/agents/*.md` to use others.

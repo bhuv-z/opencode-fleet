@@ -29,7 +29,7 @@ Below the `<!-- fleet:end -->` marker, add only what is true for this project al
 - extra documentation files and who writes them (`scribe`);
 - project-only workflow rules.
 
-Never edit between the fleet markers; the kit replaces that block on update. If the project uses Python, check its declared version (`requires-python`, ruff `target-version`, mypy `python_version`) against the kit rule of Python 3.13 or newer, and list any mismatch under Open issues. Do not change it during setup; an upgrade is a normal task.
+Never edit between the fleet markers; the kit replaces that block on update. If the project uses Python, `install.py` has already raised it to Python 3.13 or newer (`pyproject.toml`, `.python-version`, `uv.lock`). Run the project's checks on the new version and list new failures, plus any files the installer reported as still naming an older Python, under Open issues. Fixing them is a normal task.
 
 ## 4. Project config overlay
 
