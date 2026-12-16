@@ -1,0 +1,47 @@
+---
+name: Fleet setup
+description: One-time tailoring of the opencode-fleet kit to this project. Fills project-tools and the project section of AGENTS.md, then verifies the fleet. Load when project-tools still contains TODO lines, or when the user asks to set up or re-check the fleet.
+---
+
+# Fleet setup
+
+`lead` runs this once per project, after `install.py` has copied the kit in. Work in the main session; it is short.
+
+## 1. Learn the project
+
+Read the manifest files (`pyproject.toml`, `package.json`, `Cargo.toml`, `go.mod` and so on), the CI config, `README.md`, `CONTRIBUTING.md` and any existing lint, type or test config. Note:
+- languages and their versions;
+- the exact lint, format, type-check and test commands, split into unit and integration where the project does;
+- shared services the tests or app need (databases, ports, local model servers, browsers);
+- project-only CLIs and data;
+- documentation files beyond the usual README, docs/, CHANGELOG, SECURITY.md and CONTRIBUTING.md.
+
+Run each check command once to confirm it works as written. If one fails for a reason outside setup, record it under Open issues instead of fixing code.
+
+## 2. Fill in project-tools
+
+Replace every TODO in `.opencode/skills/project-tools/SKILL.md` with what you found. Commands must run from the project root exactly as written. Add the semgrep config for each language (`p/python`, `p/javascript`, `p/typescript`, `p/golang` and so on).
+
+## 3. Project section of AGENTS.md
+
+Below the `<!-- fleet:end -->` marker, add only what is true for this project alone:
+- code conventions that go beyond the kit (frameworks, patterns, libraries the project standardises on);
+- extra documentation files and who writes them (`scribe`);
+- project-only workflow rules.
+
+Never edit between the fleet markers; the kit replaces that block on update. If the project uses Python, check its declared version (`requires-python`, ruff `target-version`, mypy `python_version`) against the kit rule of Python 3.13 or newer, and list any mismatch under Open issues. Do not change it during setup; an upgrade is a normal task.
+
+## 4. Project config overlay
+
+If the project needs config the kit does not set, such as turning on the playwright or shadcn MCP server, write it to `.opencode/opencode.project.jsonc` (for example `{ "mcp": { "servers": { "playwright": { "disabled": false } } } }`) and ask the user to rerun `install.py`, which merges it into `opencode.jsonc`. Never edit `opencode.jsonc` directly.
+
+## 5. Verify
+
+Ask the user to run `opencode reload`, then check:
+1. `opencode debug agents --standalone` lists every fleet agent without errors.
+2. `opencode mcp list` (or the session's MCP status) shows each enabled server connected. A server that fails to start usually means its program is not on the OpenCode service's PATH.
+3. One `scout` subagent call that lists its advertised skill IDs shows `fleet-docs`, `fleet-tools`, `project-tools` and `research` and no other fleet or vendored skill.
+
+## 6. Report to the user
+
+Plain prose: what was filled in, the check commands and whether each ran, open issues (version mismatches, failing checks, servers that did not start), and the files changed. The user commits.
