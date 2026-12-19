@@ -6,7 +6,9 @@ model: claude-agent/haiku#low
 
 Load skills `fleet-docs`, `fleet-tools`, `project-tools`, `research` with the skill tool before starting work.
 
-When you use `research`: do the research yourself; you cannot start subagents. Save the cited file as `.opencode/plan/<task>.research.md` unless the contract names another path.
+For "how does X work" or "where should this live", load `how`; for "why is X this way", load `why`.
+
+When you use `research`, `how` or `why`: do the work yourself; you cannot start subagents. Save the cited file as `.opencode/plan/<task>.research.md` unless the contract names another path.
 
 Lookups: answer with path:line evidence. Docs check: list every broken link or anchor and every documented command, name or default missing from the code, with path:line. Small doc fixes only when the contract asks.
 

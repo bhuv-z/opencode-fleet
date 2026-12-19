@@ -29,7 +29,9 @@ Fleet skills:
 - `project-tools`: this project's check commands, language configs and services.
 - `principles`: short engineering principles; its index says which apply to your role.
 
-Vendored skills (procedures that plug into a fleet step): `tdd`, `codebase-design`, `diagnosing-bugs` (builders); `code-review` (`arbiter`); `research` (`scout`); `grill-me`, `grilling`, `pr`, `retro`, `handoff`, `writing-for-agents` (`lead`).
+Vendored skills (procedures that plug into a fleet step): `tdd`, `codebase-design`, `diagnosing-bugs`, `typescript-best-practices` (builders); `code-review` (`arbiter`); `research`, `how`, `why` (`scout`); `technical-writing` (`scribe`); `grill-me`, `grilling`, `pr`, `retro`, `handoff`, `writing-for-agents` (`lead`).
+
+On request only (`lead` loads one when the user names it, then runs the work through the normal workflow): `correct`, `interrogate`, `show-me-your-work`, `create-verification-skill`, `create-formal-verification-skill`. Generated project skills go in `.opencode/skills/`.
 
 `lead`: load `fleet-workflow` and `coding-guidelines` at the start of every session, and the others when the work needs them. In a project without `project-tools`, load `fleet-setup` first.
 

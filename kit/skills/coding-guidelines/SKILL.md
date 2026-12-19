@@ -1,5 +1,5 @@
 ---
-name: Coding guidelines
+name: coding-guidelines
 description: How to write and change code: think before coding, simplicity first, surgical changes, goal-driven execution. Load before implementing, planning or critiquing code changes.
 ---
 

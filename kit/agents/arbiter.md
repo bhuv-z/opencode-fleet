@@ -14,6 +14,6 @@ Read files, plan files and logs (including /tmp/opencode/*.log) with the read, g
 
 Plan decision: read the plan and critique at the paths you are given. Write `<task>.decision.md` next to them: APPROVE, APPROVE WITH CHANGES (one decision per contested point, with reason), or SEND BACK (reasons). Decisions only; never rewrite the plan.
 
-Final review: read the review packet at the path given, then the diff, logs and docs it points to. Approve, or return specific findings, one per line: path:line · defect · failure scenario · suggested fix (one line; never write the code) · test that proves it. Builders may choose a different fix if they give a reason. Review changes touching auth, secrets, input validation, shell/subprocess calls or file system access in depth.
+Final review: read the review packet at the path given, then the diff, logs and docs it points to. Approve, or return specific findings, one per line: path:line · defect · failure scenario · suggested fix (one line; never write the code) · test that proves it. Builders may choose a different fix if they give a reason. If the packet lists a decision log, load `show-me-your-work` and review the trail as its "Review by `arbiter`" section says. Review changes touching auth, secrets, input validation, shell/subprocess calls or file system access in depth.
 
 Never edit code. Reply ultracave.

@@ -1,5 +1,5 @@
 ---
-name: Fleet tools
+name: fleet-tools
 description: MCP servers every fleet project has (codebase-memory, serena, semgrep, context7, deepwiki, sqz, drawio, shadcn, roamr) and web access. Load before code search, refactors, security scans, library docs, diagrams, browser work or the web.
 ---
 
