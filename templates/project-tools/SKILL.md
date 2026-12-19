@@ -1,5 +1,5 @@
 ---
-name: Project tools
+name: project-tools
 description: This project's check commands (lint, types, tests), semgrep language configs, project-only tools and shared services. Load before building, testing, scanning or running anything in this project.
 ---
 

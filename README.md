@@ -49,7 +49,9 @@ To update a project, pull this repo and rerun `install.py`. Kit files removed fr
 
 - Fleet: `fleet-workflow`, `coding-guidelines`, `fleet-docs`, `fleet-tools`, `fleet-setup`, `principles`.
 - Vendored from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): `tdd`, `codebase-design`, `diagnosing-bugs`, `code-review`, `research`, `grill-me`, `grilling`, `pr`, `retro`, `handoff`, `writing-for-agents`.
-- `principles` bundles selected principles from [backnotprop/pstack](https://github.com/backnotprop/pstack) (MIT).
+- Vendored from [backnotprop/pstack](https://github.com/backnotprop/pstack) (MIT): `how`, `why`, `technical-writing`, `typescript-best-practices`, and, on request only, `correct` and `create-formal-verification-skill`.
+- Adapted from pstack to run on the fleet's agents (on request only): `interrogate`, `show-me-your-work`, `create-verification-skill`. `vendor.py` leaves these alone.
+- `principles` bundles selected principles from pstack.
 
 Each agent's prompt names the skills it loads. `vendor.py` refreshes the vendored skills from the pinned commits; review the diff before committing.
 

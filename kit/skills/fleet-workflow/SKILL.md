@@ -1,5 +1,5 @@
 ---
-name: Fleet workflow
+name: fleet-workflow
 description: Agent fleet routing, workflow steps (plan, contracts, verification, escalation, stuck problems, final review) and rules 1-17. Load before planning, dispatching, deciding or reviewing.
 ---
 

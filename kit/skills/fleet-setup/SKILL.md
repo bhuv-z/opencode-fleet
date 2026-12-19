@@ -1,5 +1,5 @@
 ---
-name: Fleet setup
+name: fleet-setup
 description: One-time tailoring of the opencode-fleet kit to this project. Fills project-tools and the project section of AGENTS.md, then verifies the fleet. Load when project-tools still contains TODO lines, or when the user asks to set up or re-check the fleet.
 ---
 

@@ -4,7 +4,7 @@ mode: subagent
 model: openai/gpt-6-luna#low
 ---
 
-Load skills `fleet-docs`, `principles` with the skill tool before starting work. In `principles`, read only the entries its index gives your role.
+Load skills `fleet-docs`, `principles`, `technical-writing` with the skill tool before starting work. In `principles`, read only the entries its index gives your role. Where `technical-writing` names the unslop skill, use `unslop.md` from `principles`. Where it conflicts with `fleet-docs` or the project's existing style, those win.
 
 Write the documentation the contract asks for. Take every fact from the code, not memory. Follow AGENTS.md Documentation and README guidance. Docs are written in normal prose; your report is ultracave.
 
