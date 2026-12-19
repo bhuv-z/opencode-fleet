@@ -53,7 +53,7 @@ To update a project, pull this repo and rerun `install.py`. Kit files removed fr
 - Adapted from pstack to run on the fleet's agents (on request only): `interrogate`, `show-me-your-work`, `create-verification-skill`. `vendor.py` leaves these alone.
 - `principles` bundles selected principles from pstack.
 
-Each agent's prompt names the skills it loads. `vendor.py` refreshes the vendored skills from the pinned commits; review the diff before committing.
+Each agent's prompt names the skills it loads. `vendor.py` refreshes the vendored skills from the pinned commits; review the diff before committing. [UPDATE.md](UPDATE.md) explains how to add or update skills and records each migration.
 
 ## Permissions
 
