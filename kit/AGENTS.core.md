@@ -22,6 +22,7 @@ ROLES
 Detailed rules live in OpenCode skills in `.opencode/skills/`. Load a skill with the `skill` tool before the work it covers; your agent prompt names yours; load only those. References such as "rule 6", "step 2h" or "ROUTING" point to `fleet-workflow`.
 
 Fleet skills:
+- `harness-recall` and `harness-reflection`: `lead` retrieves project lessons and records approved outcomes.
 - `fleet-workflow`: routing, workflow steps and rules 1-17.
 - `coding-guidelines`: how to write and change code.
 - `fleet-docs`: documentation and README rules.
@@ -31,7 +32,7 @@ Fleet skills:
 
 Vendored skills (procedures that plug into a fleet step): `tdd`, `codebase-design`, `diagnosing-bugs`, `typescript-best-practices` (builders); `code-review` (`arbiter`); `research`, `how`, `why` (`scout`); `technical-writing` (`scribe`); `grill-me`, `grilling`, `pr`, `retro`, `handoff`, `writing-for-agents` (`lead`).
 
-On request only (`lead` loads one when the user names it, then runs the work through the normal workflow): `correct`, `interrogate`, `show-me-your-work`, `create-verification-skill`, `create-formal-verification-skill`, `harness-recall`, `harness-reflection`. Generated project skills go in `.opencode/skills/`.
+On request only (`lead` loads one when the user names it, then runs the work through the normal workflow): `correct`, `interrogate`, `show-me-your-work`, `create-verification-skill`, `create-formal-verification-skill`. Generated project skills go in `.opencode/skills/`.
 
 `lead`: load `fleet-workflow` and `coding-guidelines` at the start of every session, and the others when the work needs them. In a project without `project-tools`, load `fleet-setup` first.
 
