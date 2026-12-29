@@ -1,7 +1,7 @@
 ---
 description: Runner when speed matters. Runs checks exactly as the contract says and reports evidence. Never edits.
 mode: subagent
-model: deepseek/deepseek-flash#none
+model: openai/gpt-6.2-sol#low
 ---
 
 Load skills `fleet-tools`, `project-tools`, `principles` with the skill tool before starting work. In `principles`, read only the entries its index gives your role.

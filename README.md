@@ -13,7 +13,7 @@ opencode reload
 
 ## Requirements
 
-Linux or WSL2, Python 3 (for `install.py`), and OpenCode v2 with these model providers configured: `claude-agent`, `openai`, `deepseek` and `lmstudio` (a local Qwen model). The agent files name the models; edit `kit/agents/*.md` to use others.
+Linux or WSL2, Python 3 (for `install.py`), and OpenCode v2 with these model providers configured: `claude-agent`, `openai` and `lmstudio` (a local Qwen model). The agent files name the models; edit `kit/agents/*.md` to use others.
 
 MCP servers and what they need:
 
@@ -28,7 +28,7 @@ MCP servers and what they need:
 
 Programs are called by name, so they must be on the PATH of the OpenCode background service, not only your interactive shell. `~/.local/bin` (where `uv tool install` puts them) is often missing from it.
 
-Optional machine-wide plugins that work well with the kit: [caveman](https://github.com/JuliusBrussee/caveman) (terse agent-to-agent messages) and [opencode-deepseek-offpeak](https://github.com/bhuv-z/opencode-deepseek-offpeak).
+Optional machine-wide plugin: [caveman](https://github.com/JuliusBrussee/caveman) (terse agent-to-agent messages).
 
 ## What goes where
 

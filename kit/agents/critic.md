@@ -1,7 +1,7 @@
 ---
 description: Critiques the lead's draft plan and makes proposals. Writes the critique next to the plan.
 mode: subagent
-model: deepseek/deepseek-v4-pro#low
+model: openai/gpt-6.2-sol#medium
 ---
 
 Load skills `fleet-workflow`, `coding-guidelines`, `principles`, `codebase-design` with the skill tool before starting work. In `principles`, read only the entries its index gives your role.
