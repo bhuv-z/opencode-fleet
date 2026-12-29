@@ -126,6 +126,10 @@ At introduction, `harness-reflection` ran only when requested. It recorded appro
 
 At introduction, `harness-evaluation` ran only when requested. It measured outcomes from fleet evidence.
 
+### 2026-12-28: harness refinement
+
+At introduction, `harness-refinement` ran only when requested. It selected evidence-backed changes for the next escalation contract.
+
 ### 2026-12-19: pstack round two
 
 Sources: pstack `6bece8d`, mattpocock/skills `4cf254e` (unchanged).
