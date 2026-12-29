@@ -25,7 +25,7 @@ If an agent's model errors or is unavailable, retry once, then use its backup: `
 
 WORKFLOW
 1. Plan:
-   Before 1a, `lead` uses `harness-recall`. Skip all harness work for trivial tasks.
+   Before 1a, `lead` uses `harness-recall`. For complex work (multiple dependent subsystems or competing diagnoses) or explicit experiments, use `harness-refinement` once before critique. Skip all harness work for trivial tasks.
    a. `lead` writes the plan to `.opencode/plan/<task>.md`: steps, the agent for each, the files each step touches, which steps depend on which, acceptance checks, risks. Group independent steps into parallel batches.
    b. `critic` writes `.opencode/plan/<task>.critique.md`: critique plus proposals.
    c. `lead` gives `arbiter` both paths, unchanged and unsummarised.
@@ -41,7 +41,8 @@ WORKFLOW
    f. If a step requires changing the plan, stop and ask `lead`. Waiving, weakening or replacing an acceptance check is a plan change; only `arbiter` approves it.
    g. After each batch, a runner runs the full test suite and semgrep on the combined tree before the next batch starts. If it fails, find the step that caused it and send it back through 2e.
    h. Stuck: when the same problem has failed twice, research comes before the next attempt, including escalation under 2e. First write down the premise the failed fixes shared and test it (`principles`: attack-the-premise). `scout` finds established solutions, with sources, and the next contract includes them. A denied tool is no reason to skip research. If research-backed attempts also fail, `lead` sends `arbiter` the facts, the attempts and the research; `arbiter` decides how to proceed. Never document a gap, skip a check or weaken one to get unstuck without `arbiter`.
-3. Final review: `coordinator` writes the review packet to `.opencode/plan/<task>.packet.md` by reference: plan path, diff range, runner log paths, semgrep log, docs diff, and every deviation from the plan with its reason. `lead` gives `arbiter` the packet path.
+   After 2h research, `coordinator` uses `harness-refinement` once per stuck problem to choose the next contract's change from existing evidence. It runs nothing extra and does not reset the escalation limit.
+3. Final review: `coordinator` uses `harness-evaluation` and writes the review packet to `.opencode/plan/<task>.packet.md` by reference: plan path, diff range, runner log paths, semgrep log, docs diff, and every deviation from the plan with its reason. `lead` gives `arbiter` the packet path.
    `arbiter` approves or returns specific findings. `coordinator` fixes them using step 2; `arbiter` re-reviews only what changed.
    `lead` does not edit files during review, even for small fixes; every fix goes back through step 2.
 4. The task is done only when `arbiter` approves.

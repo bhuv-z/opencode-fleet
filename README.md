@@ -47,7 +47,7 @@ To update a project, pull this repo and rerun `install.py`. Kit files removed fr
 
 ## Skills
 
-- Fleet-owned, inspired by [Harness²](https://github.com/google-research/harness2): `harness-recall`, `harness-reflection`, `harness-evaluation` (on request only), `harness-refinement` (on request only). No upstream code, plugin or model training required.
+- Fleet-owned, inspired by [Harness²](https://github.com/google-research/harness2): `harness-recall`, `harness-reflection`, `harness-evaluation`, `harness-refinement`. No upstream code, plugin or model training required.
 - Fleet: `fleet-workflow`, `coding-guidelines`, `fleet-docs`, `fleet-tools`, `fleet-setup`, `principles`.
 - Vendored from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): `tdd`, `codebase-design`, `diagnosing-bugs`, `code-review`, `research`, `grill-me`, `grilling`, `pr`, `retro`, `handoff`, `writing-for-agents`.
 - Vendored from [backnotprop/pstack](https://github.com/backnotprop/pstack) (MIT): `how`, `why`, `technical-writing`, `typescript-best-practices`, and, on request only, `correct` and `create-formal-verification-skill`.
@@ -58,11 +58,13 @@ Each agent's prompt names the skills it loads. `vendor.py` refreshes the vendore
 
 ### Project learning
 
-Trivial tasks skip learning. For other tasks, the lead looks up lessons before planning and records outcomes after approval. These are agent procedures, not background telemetry.
+Trivial tasks skip learning. For other tasks, the lead looks up lessons before planning and records outcomes after approval. The coordinator measures results from fleet evidence; missing counters stay unknown. These are agent procedures, not background telemetry.
 
 History lives in `.opencode/harness/`. The installer ignores this directory by default. If you pass `--no-gitignore`, ignore `.opencode/harness/` yourself or recording is skipped. Delete a record to forget it.
 
 From the project root, run `bash .opencode/skills/harness-recall/history.sh debug-browser` to inspect an exact scope. Recall ranks by helped minus failed observations within 90 days, suppresses nonpositive scores and latest failures, and returns at most three lessons.
+
+Complex plans get one strategy comparison. Two failures on the same problem trigger one research-backed refinement before the existing escalation. The 2h refinement is evidence-only, runs nothing extra, and does not reset the escalation limit. Ask for an isolated experiment to compare executed alternatives. Checks, permissions, routing and arbiter approval still apply.
 
 ## Permissions
 
