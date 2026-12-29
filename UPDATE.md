@@ -114,6 +114,10 @@ Then install into a real project, run `@fleet-setup` in OpenCode, and confirm th
 
 Add an entry for each migration: date, source commits, what was added, skipped and adapted, and why.
 
+### 2026-12-28: harness recall
+
+At introduction, `harness-recall` ran only when requested. It looked up prior project lessons by scope.
+
 ### 2026-12-19: pstack round two
 
 Sources: pstack `6bece8d`, mattpocock/skills `4cf254e` (unchanged).
