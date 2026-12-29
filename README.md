@@ -47,7 +47,7 @@ To update a project, pull this repo and rerun `install.py`. Kit files removed fr
 
 ## Skills
 
-- Fleet-owned, inspired by [Harness²](https://github.com/google-research/harness2): `harness-recall` (on request only). No upstream code, plugin or model training required.
+- Fleet-owned, inspired by [Harness²](https://github.com/google-research/harness2): `harness-recall` (on request only), `harness-reflection` (on request only). No upstream code, plugin or model training required.
 - Fleet: `fleet-workflow`, `coding-guidelines`, `fleet-docs`, `fleet-tools`, `fleet-setup`, `principles`.
 - Vendored from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): `tdd`, `codebase-design`, `diagnosing-bugs`, `code-review`, `research`, `grill-me`, `grilling`, `pr`, `retro`, `handoff`, `writing-for-agents`.
 - Vendored from [backnotprop/pstack](https://github.com/backnotprop/pstack) (MIT): `how`, `why`, `technical-writing`, `typescript-best-practices`, and, on request only, `correct` and `create-formal-verification-skill`.
@@ -55,6 +55,8 @@ To update a project, pull this repo and rerun `install.py`. Kit files removed fr
 - `principles` bundles selected principles from pstack.
 
 Each agent's prompt names the skills it loads. `vendor.py` refreshes the vendored skills from the pinned commits; review the diff before committing. [UPDATE.md](UPDATE.md) explains how to add or update skills and records each migration.
+
+History lives in `.opencode/harness/`. The installer ignores this directory by default. If you pass `--no-gitignore`, ignore `.opencode/harness/` yourself or recording is skipped. Delete a record to forget it.
 
 ## Permissions
 

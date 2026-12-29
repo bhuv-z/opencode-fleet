@@ -118,6 +118,10 @@ Add an entry for each migration: date, source commits, what was added, skipped a
 
 At introduction, `harness-recall` ran only when requested. It looked up prior project lessons by scope.
 
+### 2026-12-28: harness reflection
+
+At introduction, `harness-reflection` ran only when requested. It recorded approved outcomes as project-local history.
+
 ### 2026-12-19: pstack round two
 
 Sources: pstack `6bece8d`, mattpocock/skills `4cf254e` (unchanged).
