@@ -122,6 +122,10 @@ At introduction, `harness-recall` ran only when requested. It looked up prior pr
 
 At introduction, `harness-reflection` ran only when requested. It recorded approved outcomes as project-local history.
 
+### 2026-12-28: harness evaluation
+
+At introduction, `harness-evaluation` ran only when requested. It measured outcomes from fleet evidence.
+
 ### 2026-12-19: pstack round two
 
 Sources: pstack `6bece8d`, mattpocock/skills `4cf254e` (unchanged).

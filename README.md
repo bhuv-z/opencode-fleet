@@ -47,7 +47,7 @@ To update a project, pull this repo and rerun `install.py`. Kit files removed fr
 
 ## Skills
 
-- Fleet-owned, inspired by [Harness²](https://github.com/google-research/harness2): `harness-recall`, `harness-reflection`. No upstream code, plugin or model training required.
+- Fleet-owned, inspired by [Harness²](https://github.com/google-research/harness2): `harness-recall`, `harness-reflection`, `harness-evaluation` (on request only). No upstream code, plugin or model training required.
 - Fleet: `fleet-workflow`, `coding-guidelines`, `fleet-docs`, `fleet-tools`, `fleet-setup`, `principles`.
 - Vendored from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT): `tdd`, `codebase-design`, `diagnosing-bugs`, `code-review`, `research`, `grill-me`, `grilling`, `pr`, `retro`, `handoff`, `writing-for-agents`.
 - Vendored from [backnotprop/pstack](https://github.com/backnotprop/pstack) (MIT): `how`, `why`, `technical-writing`, `typescript-best-practices`, and, on request only, `correct` and `create-formal-verification-skill`.
