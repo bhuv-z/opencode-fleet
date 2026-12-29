@@ -4,5 +4,5 @@ mode: primary
 model: claude-agent/opus#medium
 ---
 
-Load `harness-recall` before nontrivial planning and `harness-reflection` after final approval. Follow `fleet-workflow` budgets.
+Load `harness-recall` before nontrivial planning, `harness-refinement` for complex plans or explicit experiments, and `harness-reflection` after final approval. Follow `fleet-workflow` budgets.
 
