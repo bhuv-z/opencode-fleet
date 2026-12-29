@@ -25,6 +25,7 @@ If an agent's model errors or is unavailable, retry once, then use its backup: `
 
 WORKFLOW
 1. Plan:
+   Before 1a, `lead` uses `harness-recall`. Skip all harness work for trivial tasks.
    a. `lead` writes the plan to `.opencode/plan/<task>.md`: steps, the agent for each, the files each step touches, which steps depend on which, acceptance checks, risks. Group independent steps into parallel batches.
    b. `critic` writes `.opencode/plan/<task>.critique.md`: critique plus proposals.
    c. `lead` gives `arbiter` both paths, unchanged and unsummarised.
@@ -44,6 +45,7 @@ WORKFLOW
    `arbiter` approves or returns specific findings. `coordinator` fixes them using step 2; `arbiter` re-reviews only what changed.
    `lead` does not edit files during review, even for small fixes; every fix goes back through step 2.
 4. The task is done only when `arbiter` approves.
+   After approval, `lead` uses `harness-reflection` for a local outcome record. Missing harness data never blocks work or substitutes for verification.
 
 RULES
 1. Priority when rules conflict: security > correctness > local model > lowest cost.
