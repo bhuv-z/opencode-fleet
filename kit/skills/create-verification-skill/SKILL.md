@@ -1,6 +1,6 @@
 ---
 name: create-verification-skill
-description: Generate a project-owned skill, .opencode/skills/verify-<app>/, that drives the real app the way a user does (web UI, CLI, TUI, service) and captures evidence. Runs through the fleet workflow. Load when the user asks for a verification or control skill, or when a project has no scripted way to prove UI, CLI or service behavior.
+description: Generate a project-owned skill, .opencode/skills/verify-<app>/, that drives the real app the way a user does (web UI, CLI, TUI, service) and captures evidence. Runs through the fleet workflow. On request only. Load when the user asks for a verification or control skill.
 ---
 
 # Create a verification skill

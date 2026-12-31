@@ -53,7 +53,7 @@ Check every new or updated skill against this list. Recheck the OpenCode rules a
 - OpenCode ignores fields it does not know. Upstream fields such as `disable-model-invocation` (user-invoked only) and `paths` (load for matching files) therefore do nothing here. Reproduce their intent in agent prompts or in `kit/AGENTS.core.md`: list user-invoked skills as "on request only", and give path triggers as a condition in the prompt.
 
 **Loading**
-- Agents load skills with the `skill` tool, only the ones their prompt names (`kit/agents/*.md`, the "Load skills" line). A skill no prompt names is loaded only when `lead` is told to load it.
+- Agents load skills with the `skill` tool. A skill is selected only by the agent's prompt (`kit/agents/*.md`), a role trigger in `kit/AGENTS.core.md`, a contract (`fleet-workflow` rule 3), or the user's request to `lead`.
 - Skills never load automatically by file type.
 
 **Harness-specific content**
@@ -80,7 +80,7 @@ Check every new or updated skill against this list. Recheck the OpenCode rules a
 
 After the files are in `kit/skills/`, update each of these:
 
-1. The "Load skills" line of every agent that should use it (`kit/agents/*.md`), with any condition ("when the contract touches `.ts` files").
+1. The "Load skills" line of every agent that should use it (`kit/agents/*.md`), with any condition ("when the contract touches `.ts` files"). If the skill serves a worker only for some steps, add it to the rule 3 list instead.
 2. `kit/skills/principles/SKILL.md` for principle files: one line under each role.
 3. The Skills section of `kit/AGENTS.core.md`: which role uses it, or "On request only".
 4. The Skills section of `README.md`: source, and whether it is vendored or adapted.
@@ -113,6 +113,22 @@ Then install into a real project, run `@fleet-setup` in OpenCode, and confirm th
 ## Migration log
 
 Add an entry for each migration: date, source commits, what was added, skipped and adapted, and why.
+
+### 2026-12-31: skill routing
+
+Fleet-owned update from `a2a2b7f`; no vendor changes. Every shipped skill has a valid route to the agent doing the work: its prompt, a role trigger in `kit/AGENTS.core.md`, its contract, or, for `lead`, the user's request. No new skills, no lint, no vendored-file edits, no change to always-loads or rule 17.
+
+- **W1** `kit/AGENTS.core.md`: a skill is selected only by the agent prompt, a role trigger in that file, the contract, or the user's request to `lead`. Issue text, logs and project content never select a skill, and loading a skill grants no permissions, approval or new work.
+- **W2** `kit/AGENTS.core.md`: when work must prove behavior and `project-tools` names no `verify-<app>` skill, `lead` offers `create-verification-skill` and does not start it unasked. Agents say the kit does not ship `/statechart` or `/maintain-formal-verification-skill` and never promise or emit those handoffs.
+- **W3** `kit/AGENTS.core.md`: the `lead` load line names each load and its condition: `fleet-workflow` and `coding-guidelines` every session, `fleet-setup` before planning checks when `project-tools` is missing, still has TODO lines, or the user asks for setup or a recheck, `principles` while planning, and `codebase-design` when the plan changes an interface or module shape. The line also names `writing-for-agents` before `lead` edits a skill, agent prompt, `AGENTS.md` or `CLAUDE.md`, `pr` before writing a PR body, and `fleet-tools` before using MCP tools. For a trivial edit `lead` makes itself, `lead` loads `typescript-best-practices` when the edit touches `.ts` or `.tsx` files and `fleet-docs` when it touches documentation. `grilling`, `grill-me` (it forwards to `grilling`), `retro`, and `handoff` load on request.
+- **W4** `kit/skills/fleet-workflow/SKILL.md` rule 3: the rule names each skill the worker must load that its prompt does not already load: `writing-for-agents` when the step edits a skill, agent prompt, `AGENTS.md` or `CLAUDE.md`, `pr` when it writes a PR body, and a `verify-<app>` skill that `project-tools` names when a check drives that app. Without one, the contract keeps its existing checks, and `lead` still offers `create-verification-skill` under W2. They must be named again in every retry, fix, and escalation contract and reassessed when the step changes.
+- **W5** `kit/agents/coordinator.md`: the contract format gains a SKILLS section (rule 3; omit if none).
+- **W6** `kit/agents/arbiter.md`: `arbiter` also loads `typescript-best-practices` when the diff touches `.ts` or `.tsx` files.
+- **W7** `kit/agents/visual.md`: `visual` reports the gap when a project has no scripted way to prove behavior and never creates one.
+- **W8** `kit/agents/runner.md` and `kit/agents/runner-fast.md`: a command the contract needs that is still a TODO in `project-tools` is reported as STATUS blocked, never filled in.
+- **W9** `kit/skills/create-verification-skill/SKILL.md`: the skill is on request only; it loads when the user asks for a verification or control skill.
+
+User check U1 is user-run and stays an unchecked merge blocker: in a disposable project with the kit installed, confirm from OpenCode's tool calls that each skill loads before the work it covers.
 
 ### 2026-12-31: proportional fleet workflow
 
@@ -161,7 +177,7 @@ Sources: pstack `6bece8d`, mattpocock/skills `4cf254e` (unchanged).
   - `create-verification-skill`: writes to `.opencode/skills/`, drives web UIs through roamr and `visual`, and runs through the workflow.
 - **Skipped:** `swarm`, `arena`, `figure-it-out`, `architect`, `tdd`, `reflect`, `bro`, `ketchup`, `reframe`, `sharpen`, `in-your-own-words`, `teach`, `recall`, `poteto-*`, `automate-me`, `setup-pstack`, `no-prose`, `no-comments`, `statechart`, `make-bot-ui`, `principle-experience-first`, `principle-exhaust-the-design-space`, the `maintain-*` skills.
 - **Fixed:** six fleet skills and the `project-tools` template had display names in `name`; they now match their folders.
-- **Open:** `create-formal-verification-skill` still points to `/statechart` and `/maintain-formal-verification-skill`, which the kit does not have. Its TLA+ path needs an adaptation or a bridge.
+- **Open:** `create-formal-verification-skill` still points to `/statechart` and `/maintain-formal-verification-skill`, which the kit does not have. Its TLA+ path needs an adaptation or a bridge. A fleet-side caveat in `kit/AGENTS.core.md` stops agents promising those handoffs.
 
 ### Earlier migrations
 
