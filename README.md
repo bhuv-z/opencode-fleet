@@ -79,7 +79,7 @@ To update a project, pull this repo and rerun `install.py`. Kit files removed fr
 - Fleet-owned, with `gh` conventions and issue layout adapted from mattpocock/skills (off by default): `issue-tracking`.
 - `principles` bundles selected principles from pstack.
 
-Each agent's prompt names the skills it loads. `vendor.py` refreshes the vendored skills from the pinned commits; review the diff before committing. [UPDATE.md](UPDATE.md) explains how to add or update skills and records each migration.
+Agents load the skills their prompt names, the role triggers in `AGENTS.md`, and any skill their contract names; `lead` also loads a skill you ask for. `vendor.py` refreshes the vendored skills from the pinned commits; review the diff before committing. [UPDATE.md](UPDATE.md) explains how to add or update skills and records each migration.
 
 ### Project learning
 

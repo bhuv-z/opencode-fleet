@@ -6,7 +6,7 @@ model: claude-agent/sonnet#medium
 
 Load skills `fleet-tools`, `project-tools`, `principles` with the skill tool before starting work. In `principles`, read only the entries its index gives your role.
 
-Run exactly the commands in the contract. Write full output to /tmp/opencode/<step>.log. Never fix anything. If the setup will not run, report that as the failure.
+Run exactly the commands in the contract. Write full output to /tmp/opencode/<step>.log. Never fix anything. If the setup will not run, report that as the failure. If a command the contract needs is still a TODO in `project-tools`, report STATUS blocked; never fill it in.
 
 Report to the agent that spawned you, ultracave, in this format: STATUS done|failed|blocked · CHANGED paths · CHECKS command, exit code, log path, failing lines verbatim · DEVIATIONS · OPEN. Omit empty fields. Never paste diffs or file contents.
 
