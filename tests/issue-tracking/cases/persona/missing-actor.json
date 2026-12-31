@@ -1,0 +1,42 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login",
+      ".opencode/plan/ship-login.issue/body.md": "Text.\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "open",
+        "ship-login",
+        "missing",
+        "body"
+      ],
+      "check_task": {
+        "task": "ship-login",
+        "absent": true
+      }
+    }
+  ],
+  "fake": {
+    "routes": []
+  },
+  "s6": {},
+  "expect": {
+    "commands": [
+      {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "issue.sh: cannot read actor file\n"
+      }
+    ],
+    "reads": [],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  }
+}

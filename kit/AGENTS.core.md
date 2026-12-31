@@ -25,6 +25,7 @@ Fleet skills:
 - `harness-recall` and `harness-reflection`: `lead` retrieves project lessons and records approved outcomes.
 - `harness-evaluation`: `coordinator` measures outcomes.
 - `harness-refinement`: `lead` compares plans using existing evidence only; `coordinator` handles probes and repeated failures. The 2h path runs nothing extra and does not reset the escalation limit. Approved experiments remain separate.
+- `issue-tracking`: `lead` and `coordinator` mirror a task to a GitHub issue, only when `project-tools` asks for it or the user asks; the setting only requests tracking, and posting starts after the user approves in their own terminal. Nobody else posts, and nobody posts except through its script.
 - `fleet-workflow`: routing, workflow steps and rules 1-17.
 - `coding-guidelines`: how to write and change code.
 - `fleet-docs`: documentation and README rules.

@@ -19,6 +19,14 @@ SKILLS = ROOT / "kit" / "skills"
 # mattpocock/skills ("mstack"): MIT. Each pick is copied as a whole skill folder.
 MSTACK_REPO = "mattpocock/skills"
 MSTACK_SHA = "4cf254eb8ad1036500595515332f8b3030c25cce"
+# Adapted, not picked (UPDATE.md, "Three ways in", item 3). These kit folders
+# are fleet-owned adaptations and must stay out of every pick list: a refresh
+# removes each pick destination first, which would overwrite the adaptation.
+# - issue-tracking: adapted from the two mstack skills pinned above,
+#   `setup-matt-pocock-skills/issue-tracker-github.md` and `to-tickets`; the
+#   lifecycle, actor labels and script are new (footer in its SKILL.md).
+# - interrogate, show-me-your-work, create-verification-skill: adapted from
+#   backnotprop/pstack; see the note at PSTACK_SKILL_PICKS.
 MSTACK_PICKS = {
     "grill-me": "skills/productivity/grill-me",
     "grilling": "skills/productivity/grilling",

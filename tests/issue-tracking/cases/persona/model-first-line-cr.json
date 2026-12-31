@@ -1,0 +1,231 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/review-1.md": "Text.\n",
+      ".opencode/agents/arbiter.md": "model: \tlmstudio/qwen4-35b-a3b@q6_k_xl \t\r\r\nmodel: <ignored>\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "issue",
+        "comment",
+        "42",
+        "ship-login",
+        "arbiter",
+        "review-1"
+      ],
+      "seed_task": {
+        "version": 2,
+        "kind": "current",
+        "checkout_id": {
+          "$s6": "checkout"
+        },
+        "task": "ship-login",
+        "scope": {
+          "$s6": "post.scope"
+        },
+        "binding_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "body": null,
+        "body_op": null,
+        "pending": null,
+        "basis": null,
+        "receipts": {},
+        "prior": []
+      },
+      "check_task": {
+        "task": "ship-login",
+        "fields": {
+          "basis": [
+            null,
+            null
+          ]
+        }
+      }
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 314,
+              "full_name": "demo/widget",
+              "private": true,
+              "visibility": "private",
+              "has_issues": true
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "login": "fixture-user"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2718,
+              "number": 42,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/42",
+              "body": "Human description"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--include",
+          "repositories/314/issues/42/comments?per_page=100&page=1"
+        ],
+        "replies": [
+          {
+            "stdout_json": [],
+            "stdout_prefix": "HTTP/2.0 200 OK\n\n"
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "replies": [
+          {
+            "exit": 1,
+            "apply": false
+          }
+        ],
+        "repeat": true,
+        "mutation": {
+          "verb": "comment",
+          "target": "42"
+        }
+      }
+    ]
+  },
+  "s6": {
+    "post": {
+      "operation": "comment",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "<img src=\"https://github.com/demo/widget/raw/HEAD/.opencode/skills/issue-tracking/assets/arbiter.png\" alt=\"arbiter\" width=\"140\" align=\"left\">\n\n### ⚙️ ARBITER · `review-1`\n\nText.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> lmstudio/qwen4-35b-a3b@q6_k_xl</i> · <b>unit</b> <code>arbiter</code></sub>",
+      "binding": "comment-only/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "issue": 42,
+      "issue_id": 2718,
+      "event": "review-1"
+    }
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1
+      }
+    ],
+    "reads": [
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ],
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ],
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "--include",
+        "repositories/314/issues/42/comments?per_page=100&page=1"
+      ]
+    ],
+    "attempted": [
+      {
+        "verb": "comment",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "stdin_hex": {
+          "$s6": "post.wire_hex"
+        }
+      }
+    ],
+    "applied": [],
+    "absent": []
+  },
+  "red": "attempted mutation stdin differs"
+}

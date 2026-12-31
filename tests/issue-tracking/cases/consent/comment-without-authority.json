@@ -1,0 +1,78 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/body.md": "Ship the login form.\nDone when tests pass.\n",
+      ".opencode/plan/ship-login.issue/progress.md": "Progress note for the review.\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "comment",
+        "42",
+        "ship-login",
+        "ada",
+        "progress"
+      ]
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "issue",
+          "view",
+          "42",
+          "--repo",
+          "demo/widget",
+          "--json",
+          "comments",
+          "--jq",
+          "[.comments[] | select(.viewerDidAuthor and (.body | contains(\"<!-- fleet-comment task=ship-login actor=ada event=progress -->\"))) | .url][0] // empty"
+        ],
+        "replies": [
+          {
+            "stdout": ""
+          }
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "comment",
+          "42",
+          "--repo",
+          "demo/widget",
+          "--body-file",
+          "-"
+        ],
+        "mutation": {
+          "verb": "comment",
+          "target": "42"
+        },
+        "replies": [
+          {
+            "stdout": ""
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 1,
+        "stdout": ""
+      }
+    ],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  },
+  "red": "attempted mutations differ"
+}

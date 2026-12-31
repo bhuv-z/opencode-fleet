@@ -1,0 +1,77 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/body.md": "Updated plan for the login.\n",
+      ".opencode/plan/ship-login.issue/progress.md": "Progress note for the review.\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "update",
+        "42",
+        "ship-login",
+        "body"
+      ]
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "issue",
+          "view",
+          "42",
+          "--repo",
+          "demo/widget",
+          "--json",
+          "body",
+          "--jq",
+          ".body"
+        ],
+        "replies": [
+          {
+            "stdout": "Ship login\n\nOld progress notes here.\n\n<!-- fleet-issue task=ship-login -->\n"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "edit",
+          "42",
+          "--repo",
+          "demo/widget",
+          "--body-file",
+          "-"
+        ],
+        "mutation": {
+          "verb": "update",
+          "target": "42"
+        },
+        "replies": [
+          {
+            "stdout": ""
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 1,
+        "stdout": ""
+      }
+    ],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  },
+  "red": "attempted mutations differ"
+}

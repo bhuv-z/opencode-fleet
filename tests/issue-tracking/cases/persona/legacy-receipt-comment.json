@@ -1,0 +1,387 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/critique-1.md": "Text.\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/plan/ship-login.issue/decision-1.md": "Text.\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "issue",
+        "comment",
+        "42",
+        "ship-login",
+        "ada",
+        "decision-1"
+      ],
+      "seed_task": {
+        "version": 2,
+        "kind": "current",
+        "checkout_id": {
+          "$s6": "checkout"
+        },
+        "task": "ship-login",
+        "scope": {
+          "$s6": "old.scope"
+        },
+        "binding_id": {
+          "$s6": "creation.op_id"
+        },
+        "body": {
+          "$s6": "creation.body"
+        },
+        "body_op": {
+          "$s6": "creation.op_id"
+        },
+        "pending": null,
+        "basis": null,
+        "receipts": {
+          "${s6:creation.op_id}": {
+            "operation": "open",
+            "scope": {
+              "$s6": "creation.scope"
+            },
+            "event": {
+              "$s6": "creation.event"
+            },
+            "op_id": {
+              "$s6": "creation.op_id"
+            },
+            "payload_sha": {
+              "$s6": "creation.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": null,
+            "issue": 42,
+            "issue_id": 2718,
+            "title": "Ship login"
+          },
+          "${s6:old.op_id}": {
+            "operation": "comment",
+            "scope": {
+              "$s6": "old.scope"
+            },
+            "event": {
+              "$s6": "old.event"
+            },
+            "op_id": {
+              "$s6": "old.op_id"
+            },
+            "payload_sha": {
+              "$s6": "old.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": null,
+            "comment_id": 34
+          }
+        },
+        "prior": []
+      },
+      "check_task": {
+        "task": "ship-login",
+        "fields": {
+          "receipts.${s6:creation.op_id}": {
+            "operation": "open",
+            "scope": {
+              "$s6": "creation.scope"
+            },
+            "event": {
+              "$s6": "creation.event"
+            },
+            "op_id": {
+              "$s6": "creation.op_id"
+            },
+            "payload_sha": {
+              "$s6": "creation.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": null,
+            "issue": 42,
+            "issue_id": 2718,
+            "title": "Ship login"
+          },
+          "receipts.${s6:old.op_id}": {
+            "operation": "comment",
+            "scope": {
+              "$s6": "old.scope"
+            },
+            "event": {
+              "$s6": "old.event"
+            },
+            "op_id": {
+              "$s6": "old.op_id"
+            },
+            "payload_sha": {
+              "$s6": "old.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": null,
+            "comment_id": 34
+          },
+          "body": {
+            "$s6": "creation.body"
+          },
+          "receipts.${s6:post.op_id}": {
+            "operation": "comment",
+            "scope": {
+              "$s6": "post.scope"
+            },
+            "event": {
+              "$s6": "post.event"
+            },
+            "op_id": {
+              "$s6": "post.op_id"
+            },
+            "payload_sha": {
+              "$s6": "post.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": [
+              "critique-1",
+              34
+            ],
+            "comment_id": 35
+          }
+        }
+      }
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 314,
+              "full_name": "demo/widget",
+              "private": true,
+              "visibility": "private",
+              "has_issues": true
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "login": "fixture-user"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2718,
+              "number": 42,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/42",
+              "body": {
+                "$s6": "creation.body"
+              }
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 35,
+              "body": {
+                "$s6": "post.body"
+              },
+              "user": {
+                "login": "fixture-user"
+              },
+              "html_url": "https://github.com/demo/widget/issues/42#issuecomment-35"
+            }
+          }
+        ],
+        "repeat": true,
+        "mutation": {
+          "verb": "comment",
+          "target": "42"
+        }
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--include",
+          "repositories/314/issues/42/comments?per_page=100&page=1"
+        ],
+        "replies": [
+          {
+            "stdout_json": [
+              {
+                "id": 35,
+                "body": {
+                  "$s6": "post.body"
+                },
+                "user": {
+                  "login": "fixture-user"
+                },
+                "html_url": "https://github.com/demo/widget/issues/42#issuecomment-35"
+              }
+            ],
+            "stdout_prefix": "HTTP/2.0 200 OK\n\n"
+          }
+        ],
+        "repeat": true
+      }
+    ]
+  },
+  "s6": {
+    "creation": {
+      "operation": "open",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "Opened by **ada** (`synth-model-9`)\n\nOriginal.",
+      "title": "Ship login"
+    },
+    "old": {
+      "operation": "comment",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "**ada** (`synth-model-9`) · critique-1\n\nLegacy note.",
+      "binding": "managed/${s6:creation.op_id}",
+      "issue": 42,
+      "issue_id": 2718,
+      "event": "critique-1"
+    },
+    "post": {
+      "operation": "comment",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "### ↩️ ADA · `decision-1`\n<sub>re: <a href=\"#issuecomment-34\">critique-1</a></sub>\n\nText.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>",
+      "binding": "managed/${s6:creation.op_id}",
+      "issue": 42,
+      "issue_id": 2718,
+      "event": "decision-1"
+    }
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0,
+        "stdout": "https://github.com/demo/widget/issues/42#issuecomment-35\n"
+      }
+    ],
+    "reads": [
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ]
+    ],
+    "attempted": [
+      {
+        "verb": "comment",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "stdin_hex": {
+          "$s6": "post.wire_hex"
+        }
+      }
+    ],
+    "applied": [
+      {
+        "verb": "comment",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "stdin_hex": {
+          "$s6": "post.wire_hex"
+        }
+      }
+    ],
+    "absent": []
+  },
+  "red": "attempted mutation stdin differs"
+}

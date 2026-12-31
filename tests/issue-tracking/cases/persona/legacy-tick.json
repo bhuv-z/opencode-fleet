@@ -1,0 +1,216 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/revision.md": "- [ ] **S1** First.\n- [ ] **S2** Second.\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "issue",
+        "tick",
+        "42",
+        "S1",
+        "S2"
+      ],
+      "seed_task": {
+        "version": 2,
+        "kind": "current",
+        "checkout_id": {
+          "$s6": "checkout"
+        },
+        "task": "ship-login",
+        "scope": {
+          "$s6": "scope.scope"
+        },
+        "binding_id": {
+          "$s6": "creation.op_id"
+        },
+        "body": {
+          "$s6": "creation.body"
+        },
+        "body_op": {
+          "$s6": "creation.op_id"
+        },
+        "pending": null,
+        "basis": null,
+        "receipts": {
+          "${s6:creation.op_id}": {
+            "operation": "open",
+            "scope": {
+              "$s6": "creation.scope"
+            },
+            "event": {
+              "$s6": "creation.event"
+            },
+            "op_id": {
+              "$s6": "creation.op_id"
+            },
+            "payload_sha": {
+              "$s6": "creation.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": null,
+            "issue": 42,
+            "issue_id": 2718,
+            "title": "Ship login"
+          }
+        },
+        "prior": []
+      },
+      "no_gh": true,
+      "check_task": {
+        "task": "ship-login",
+        "unchanged": true
+      }
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 314,
+              "full_name": "demo/widget",
+              "private": true,
+              "visibility": "private",
+              "has_issues": true
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "login": "fixture-user"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2718,
+              "number": 42,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/42",
+              "body": {
+                "$s6": "creation.body"
+              }
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "exit": 1,
+            "apply": false
+          }
+        ],
+        "repeat": true,
+        "mutation": {
+          "verb": "tick",
+          "target": "42"
+        }
+      }
+    ]
+  },
+  "s6": {
+    "creation": {
+      "operation": "open",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "Opened by **ada** (`synth-model-9`)\n\n- [ ] **S1** First.\n- [ ] **S2** Second.",
+      "title": "Ship login"
+    },
+    "scope": {
+      "operation": "tick",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "creation": {
+        "$s6": "creation.marker"
+      },
+      "human": "Opened by **ada** (`synth-model-9`)\n\n- [ ] **S1** First.\n- [ ] **S2** Second.",
+      "binding": "managed/${s6:creation.op_id}",
+      "issue": 42,
+      "issue_id": 2718,
+      "step": "S1"
+    }
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "issue.sh: issue body was created by an older version; update it by hand\n"
+      }
+    ],
+    "reads": [],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  },
+  "red": "command 2: stderr differs"
+}

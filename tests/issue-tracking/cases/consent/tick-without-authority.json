@@ -1,0 +1,76 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/body.md": "Ship the login form.\nDone when tests pass.\n",
+      ".opencode/plan/ship-login.issue/progress.md": "Progress note for the review.\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "tick",
+        "42",
+        "s1"
+      ]
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "issue",
+          "view",
+          "42",
+          "--repo",
+          "demo/widget",
+          "--json",
+          "body",
+          "--jq",
+          ".body"
+        ],
+        "replies": [
+          {
+            "stdout": "Ship login\n\n- [ ] **s1** first step\n- [ ] **s2** second step\n\n<!-- fleet-issue task=ship-login -->\n"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "edit",
+          "42",
+          "--repo",
+          "demo/widget",
+          "--body-file",
+          "-"
+        ],
+        "mutation": {
+          "verb": "tick",
+          "target": "42"
+        },
+        "replies": [
+          {
+            "stdout": ""
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 1,
+        "stdout": ""
+      }
+    ],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  },
+  "red": "attempted mutations differ"
+}

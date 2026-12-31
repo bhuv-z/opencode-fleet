@@ -25,6 +25,11 @@ Fleet-wide MCP servers and web access are in `fleet-tools`. This file is owned b
 
 - semgrep configs: `p/default` + `p/owasp-top-ten` + TODO (language configs, e.g. `p/python`)
 
+## Issue tracking
+
+<!-- Change to "on (GitHub)" only at the user's request. The line only requests tracking; it grants nothing. The user approves posting separately, in their own terminal. -->
+- Issue tracking: off
+
 ## Project-only tools and services
 
 <!-- fleet-setup: list CLIs, local servers or data this project needs, and when agents may start them. Delete this section if there are none. -->

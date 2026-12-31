@@ -1,0 +1,47 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "ZebuPrivate",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login",
+      ".opencode/plan/ship-login.issue/body.md": "Text.\n",
+      ".opencode/agents/lead.md": "model: ZebuPrivate\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "open",
+        "ship-login",
+        "lead",
+        "body"
+      ],
+      "check_task": {
+        "task": "ship-login",
+        "absent": true
+      }
+    }
+  ],
+  "fake": {
+    "routes": []
+  },
+  "s6": {},
+  "expect": {
+    "commands": [
+      {
+        "exit": 1,
+        "stdout": "",
+        "stderr_contains": [
+          "issue.sh: BLOCKED: term on the project denylist (line "
+        ]
+      }
+    ],
+    "reads": [],
+    "attempted": [],
+    "applied": [],
+    "absent": [
+      "ZebuPrivate"
+    ]
+  }
+}

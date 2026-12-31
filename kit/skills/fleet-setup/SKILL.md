@@ -23,6 +23,16 @@ Run each check command once to confirm it works as written. If one fails for a r
 
 Replace every TODO in `.opencode/skills/project-tools/SKILL.md` with what you found. Commands must run from the project root exactly as written. Add the semgrep config for each language (`p/python`, `p/javascript`, `p/typescript`, `p/golang` and so on).
 
+Issue tracking stays off unless the user asks for it. If they do, do these in order. Stop at the first failure, tell the user which one, and leave the line off:
+
+1. Run `bash .opencode/skills/issue-tracking/scripts/issue.sh check`. Stop if `gh` is missing, not logged in (the user runs `gh auth login`), the repository metadata is unavailable, or issues are disabled. Tell the user the repository and whether it is public.
+2. Before creating any file, check every exact file that will be written, not parent folders or samples: `git check-ignore -q --no-index -- <file>` must exit 0 and `git --literal-pathspecs ls-files -- <file>` must exit 0 and print nothing. The files are `.opencode/issue-denylist.txt`, `.opencode/plan/<task>.issue/title.txt` and each `.opencode/plan/<task>.issue/<event>.md` draft, plus the script's state under `.opencode/issue-tracking/`: `approval.json`, `tasks/<task>.json`, `locks/checkout.lock`, `locks/task-<task>.lock` and the temporary `.approval.json.<nonce>.tmp` and `tasks/.<task>.json.<nonce>.tmp` files. Also require empty index listings for `.opencode/issue-tracking`, the denylist and `.opencode/plan/<task>.issue`. If the project was installed with `--no-gitignore`, the user must supply the ignore rules first and the same checks must pass. Stop if any check fails, and do not edit ignore rules or the index to make it pass.
+3. Create `.opencode/issue-denylist.txt` with the user: terms the project must never publish, one per line. The user writes the terms. The file may stay empty but must exist, because the script refuses to post without it.
+4. Ask the user to run `bash .opencode/skills/issue-tracking/scripts/issue.sh approve` in their own terminal. Agents must not run it: the permission rules deny the usual written form and the script refuses inside an agent session or without a terminal. These are guardrails, not isolation, and a command written differently may not be matched. Tracking is off until it has run.
+5. Set the line to `Issue tracking: on (GitHub)`. It requests tracking and grants nothing by itself. Add the line if an older `project-tools` lacks it.
+
+For an existing issue, the user runs `issue.sh enroll <task> <issue>` for comment-only access. If a post ends with an unclear outcome, the user runs `issue.sh resolve <task> confirm` or `abandon` in their own terminal.
+
 ## 3. Project section of AGENTS.md
 
 Below the `<!-- fleet:end -->` marker, add only what is true for this project alone:

@@ -47,14 +47,53 @@
     }
   },
   "websearch": false,
-  // Applies to every agent, including OpenCode's built-in ones. Fleet agents repeat
-  // the shell rules in their own files, because an agent file's rules win over these.
+  // Applies to every agent, including OpenCode's built-in ones. Fleet agents hold no
+  // permission rules of their own; if an agent file sets them, they win over these.
   "permissions": [
     { "action": "websearch", "resource": "*", "effect": "deny" },
     { "action": "webfetch", "resource": "*", "effect": "deny" },
     { "action": "roamr-visible_*", "resource": "*", "effect": "deny" },
     { "action": "external_directory", "resource": "*", "effect": "deny" },
     { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
+    // GitHub writes go through issue-tracking/scripts/issue.sh, which checks for private
+    // data. Keep these above the path rules: later rules win, so those still apply.
+    { "action": "shell", "resource": "gh *", "effect": "deny" },
+    { "action": "shell", "resource": "gh issue view *", "effect": "allow" },
+    { "action": "shell", "resource": "gh issue list *", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr view *", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr list *", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr diff *", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr checks *", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr create *", "effect": "ask" },
+    // The scanner keeps each command's raw text, so a wrapper, a path, a substitution or a
+    // chain can hide gh from the rules above. These follow the read allows, so a chain that
+    // starts with a read cannot win by rule order.
+    { "action": "shell", "resource": "* gh *", "effect": "deny" },
+    { "action": "shell", "resource": "*/gh *", "effect": "deny" },
+    { "action": "shell", "resource": "*(gh *", "effect": "deny" },
+    { "action": "shell", "resource": "*`gh *", "effect": "deny" },
+    { "action": "shell", "resource": "*'gh *", "effect": "deny" },
+    { "action": "shell", "resource": "*\"gh *", "effect": "deny" },
+    { "action": "shell", "resource": "*;gh *", "effect": "deny" },
+    { "action": "shell", "resource": "*&gh *", "effect": "deny" },
+    { "action": "shell", "resource": "*|gh *", "effect": "deny" },
+    { "action": "shell", "resource": "*\ngh *", "effect": "deny" },
+    { "action": "shell", "resource": "gh *;*gh *", "effect": "deny" },
+    { "action": "shell", "resource": "gh *&*gh *", "effect": "deny" },
+    { "action": "shell", "resource": "gh *|*gh *", "effect": "deny" },
+    { "action": "shell", "resource": "gh *\n*gh *", "effect": "deny" },
+    // Consent commands run only in the user's terminal; agents never call the core directly.
+    { "action": "shell", "resource": "*issue.sh approve*", "effect": "deny" },
+    { "action": "shell", "resource": "*issue.sh enroll*", "effect": "deny" },
+    { "action": "shell", "resource": "*issue.sh revoke*", "effect": "deny" },
+    { "action": "shell", "resource": "*issue.sh resolve*", "effect": "deny" },
+    { "action": "shell", "resource": "*issue.py*", "effect": "deny" },
+    // Issue-tracking state is written by the script only (a guardrail, not proof of origin).
+    { "action": "edit", "resource": ".opencode/issue-tracking/*", "effect": "deny" },
+    { "action": "edit", "resource": "*/.opencode/issue-tracking/*", "effect": "deny" },
+    // Other ways to reach GitHub with the user's login.
+    { "action": "shell", "resource": "*api.github.com*", "effect": "deny" },
+    { "action": "shell", "resource": "git credential*", "effect": "deny" },
     { "action": "shell", "resource": "* ~*", "effect": "deny" },
     { "action": "shell", "resource": "*=~*", "effect": "deny" },
     { "action": "shell", "resource": "*$HOME*", "effect": "deny" },

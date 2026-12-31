@@ -1,0 +1,33 @@
+{
+  "commands": [
+    {"argv": ["issue", "check"], "audit": {"forbid": ["\\.opencode(?:/.*)?"]}},
+    {"argv": ["issue", "check"], "audit": {"forbid": ["\\.opencode(?:/.*)?"]}},
+    {"argv": ["issue", "check"], "audit": {"forbid": ["\\.opencode(?:/.*)?"]}},
+    {"argv": ["issue", "check"], "audit": {"forbid": ["\\.opencode(?:/.*)?"]}},
+    {"argv": ["python3", "-c", "from pathlib import Path; import json, os; (Path(os.environ['PATH']) / 'gh').unlink(); state = json.loads(Path(os.environ['FAKE_GH_STATE']).read_text()); prefix = ['api', '--hostname', 'github.com']; assert [c['argv'] for c in state['calls']] == [prefix + ['repos/demo/widget']] * 4 + [prefix + ['user']]; assert not Path('.opencode').exists()"]},
+    {"argv": ["issue", "check"], "no_gh": true, "audit": {"forbid": ["\\.opencode(?:/.*)?"]}},
+    {"argv": ["issue", "closes-line", "review-lane"], "no_gh": true}
+  ],
+  "fake": {"routes": [
+    {"argv": ["api", "--hostname", "github.com", "repos/demo/widget"], "replies": [
+      {"stdout_json": {"id": 314, "full_name": "demo/widget", "private": true, "visibility": "private", "has_issues": false}},
+      {"stdout_json": {"id": true, "full_name": "demo/widget", "private": true, "visibility": "private", "has_issues": true}},
+      {"exit": 1, "stderr": "synthetic-metadata-detail\n"},
+      {"stdout_json": {"id": 314, "full_name": "demo/widget", "private": true, "visibility": "private", "has_issues": true}}
+    ]},
+    {"argv": ["api", "--hostname", "github.com", "user"], "replies": [{"stdout_json": {"login": "fixture-user"}}]}
+  ]},
+  "expect": {
+    "commands": [
+      {"exit": 1, "stdout": "", "stderr": "issue.sh: issues are disabled for this repository\n"},
+      {"exit": 1, "stdout": "", "stderr": "issue.sh: unexpected response from GitHub\n"},
+      {"exit": 1, "stdout": "", "stderr": "issue.sh: cannot read from GitHub\n"},
+      {"exit": 0, "stdout": "repo=demo/widget visibility=private issues_enabled=True\n", "stderr": ""},
+      {"exit": 0, "stdout": "", "stderr": ""},
+      {"exit": 1, "stdout": "", "stderr": "issue.sh: gh is not installed\n"},
+      {"exit": 3, "stdout": "", "stderr": "issue.sh: issue tracking is not approved; ask the user to run approve\n"}
+    ],
+    "attempted": [], "applied": [], "reads": [], "absent": ["synthetic-metadata-detail", "fixture-user"]
+  },
+  "red": "repo=demo/widget visibility=private issues_enabled=False"
+}

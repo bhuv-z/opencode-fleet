@@ -1,0 +1,134 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login",
+      ".opencode/plan/ship-login.issue/body.md": "Text.\n",
+      ".opencode/agents/lead.md": "model: synth\"z\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "issue",
+        "open",
+        "ship-login",
+        "lead",
+        "body"
+      ],
+      "check_task": {
+        "task": "ship-login",
+        "absent": true
+      }
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 314,
+              "full_name": "demo/widget",
+              "private": true,
+              "visibility": "private",
+              "has_issues": true
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "login": "fixture-user"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "replies": [
+          {
+            "exit": 1,
+            "apply": false
+          }
+        ],
+        "repeat": true,
+        "mutation": {
+          "verb": "open",
+          "target": "314"
+        }
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--include",
+          "repositories/314/issues?state=all&sort=created&direction=asc&per_page=100&page=1"
+        ],
+        "replies": [
+          {
+            "stdout_json": [],
+            "stdout_prefix": "HTTP/2.0 200 OK\n\n"
+          }
+        ],
+        "repeat": true
+      }
+    ]
+  },
+  "s6": {},
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "issue.sh: invalid model identifier\n"
+      }
+    ],
+    "reads": [],
+    "attempted": [],
+    "applied": [],
+    "absent": [
+      "synth\"z"
+    ]
+  },
+  "red": "command 2: stderr differs"
+}

@@ -1,0 +1,28 @@
+{
+  "audit_equivalence": true,
+  "setup": {"files": {
+    ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n"
+  }},
+  "commands": [
+    {"argv": ["issue", "approve"], "tty": true, "stdin": "demo/widget\n",
+     "audit": {"require": [
+       ["os.mkdir", "\\.opencode/issue-tracking"],
+       ["open", "\\.opencode/issue-tracking/locks/checkout\\.lock"],
+       ["open", "\\.opencode/issue-tracking/\\.approval\\.json\\.[0-9a-f]{16}\\.tmp"],
+       ["os.rename", "\\.opencode/issue-tracking/approval\\.json"]
+     ]}},
+    {"argv": ["issue", "check", "extra"], "no_gh": true,
+     "audit": {"forbid": ["\\.opencode(?:/.*)?"]}}
+  ],
+  "fake": {"routes": [
+    {"argv": ["api", "--hostname", "github.com", "repos/demo/widget"], "replies": [{"stdout_json": {"id": 314, "full_name": "demo/widget", "private": true, "visibility": "private", "has_issues": true}}]},
+    {"argv": ["api", "--hostname", "github.com", "user"], "replies": [{"stdout_json": {"login": "fixture-user"}}]}
+  ]},
+  "expect": {
+    "commands": [
+      {"exit": 0, "stdout": "repository: demo/widget\r\nvisibility: private\r\nissues enabled: yes\r\nlogin: fixture-user\r\nType the repository name (demo/widget) to approve: approved\r\n", "stderr": ""},
+      {"exit": 2, "stdout": "", "stderr_contains": ["usage: issue.sh"]}
+    ],
+    "attempted": [], "applied": [], "reads": [], "absent": []
+  }
+}

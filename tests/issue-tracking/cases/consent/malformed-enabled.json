@@ -1,0 +1,138 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/body.md": "Ship the login form.\nDone when tests pass.\n",
+      ".opencode/plan/ship-login.issue/progress.md": "Progress note for the review.\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n"
+    },
+    {
+      "argv": [
+        "issue",
+        "open",
+        "ship-login",
+        "ada",
+        "body"
+      ]
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "repeat": false,
+        "replies": [
+          {
+            "stdout": "{\"id\": 314, \"full_name\": \"demo/widget\", \"private\": true, \"visibility\": \"private\", \"has_issues\": true}"
+          },
+          {
+            "stdout": "{\"id\": 314, \"full_name\": \"demo/widget\", \"private\": true, \"visibility\": \"private\", \"has_issues\": \"true\"}"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout": "{\"login\": \"fixture-user\"}\n"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout": "{\"id\": 2718, \"number\": 42, \"title\": \"Existing login issue\", \"user\": {\"login\": \"other-user\"}, \"body\": \"Human description\", \"state\": \"open\", \"html_url\": \"https://github.com/demo/widget/issues/42\"}\n"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "list",
+          "--repo",
+          "demo/widget",
+          "--author",
+          "@me",
+          "--state",
+          "all",
+          "--limit",
+          "500",
+          "--json",
+          "url,body",
+          "--jq",
+          "[.[] | select(.body | contains(\"<!-- fleet-issue task=ship-login -->\")) | .url][0] // empty"
+        ],
+        "replies": [
+          {
+            "stdout": ""
+          }
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "create",
+          "--repo",
+          "demo/widget",
+          "--title=Ship login",
+          "--body-file",
+          "-"
+        ],
+        "mutation": {
+          "verb": "open",
+          "target": "demo/widget"
+        },
+        "replies": [
+          {
+            "stdout": "https://github.com/demo/widget/issues/1\n"
+          }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stdout": ""
+      }
+    ],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  },
+  "red": "attempted mutations differ"
+}

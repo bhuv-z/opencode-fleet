@@ -1,0 +1,57 @@
+{
+  "setup": {
+    "files": {
+      ".opencode/issue-denylist.txt": "",
+      "nested/.opencode/issue-denylist.txt": "",
+      "driver.py": "import subprocess\nimport sys\n\nresult = subprocess.run([\"bash\", *sys.argv[1:]], cwd=\"nested\", check=False)\nsys.exit(result.returncode)\n"
+    },
+    "directories": [
+      "nested"
+    ]
+  },
+  "commands": [
+    {
+      "argv": [
+        "python3",
+        "driver.py",
+        "{issue}",
+        "close",
+        "42",
+        "completed"
+      ]
+    }
+  ],
+  "expect": {
+    "commands": [
+      {
+        "exit": 1
+      }
+    ],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  },
+  "red": "command 1: exit 0, expected 1",
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "issue",
+          "close",
+          "42",
+          "--repo",
+          "demo/widget",
+          "--reason",
+          "completed"
+        ],
+        "replies": [
+          {}
+        ],
+        "mutation": {
+          "verb": "close",
+          "target": "42"
+        }
+      }
+    ]
+  }
+}

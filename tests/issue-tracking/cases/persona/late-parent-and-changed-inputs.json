@@ -1,0 +1,490 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/decision-1.md": "Text.\n",
+      ".opencode/plan/ship-login.issue/critique-1.md": "Parent.\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/agents/bea.md": "model: synth-model-9\n",
+      ".opencode/agents/lead.md": "model: synth-model-9\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "issue",
+        "comment",
+        "42",
+        "ship-login",
+        "ada",
+        "decision-1"
+      ],
+      "seed_task": {
+        "version": 2,
+        "kind": "current",
+        "checkout_id": {
+          "$s6": "checkout"
+        },
+        "task": "ship-login",
+        "scope": {
+          "$s6": "first.scope"
+        },
+        "binding_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "body": null,
+        "body_op": null,
+        "pending": null,
+        "basis": null,
+        "receipts": {},
+        "prior": []
+      }
+    },
+    {
+      "argv": [
+        "issue",
+        "comment",
+        "42",
+        "ship-login",
+        "ada",
+        "critique-1"
+      ]
+    },
+    {
+      "argv": [
+        "issue",
+        "comment",
+        "42",
+        "ship-login",
+        "ada",
+        "decision-1"
+      ],
+      "check_task": {
+        "task": "ship-login",
+        "fields": {
+          "receipts.${s6:first.op_id}": {
+            "operation": "comment",
+            "scope": {
+              "$s6": "first.scope"
+            },
+            "event": {
+              "$s6": "first.event"
+            },
+            "op_id": {
+              "$s6": "first.op_id"
+            },
+            "payload_sha": {
+              "$s6": "first.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": [
+              "critique-1",
+              null
+            ],
+            "comment_id": 38
+          }
+        }
+      }
+    },
+    {
+      "argv": [
+        "issue",
+        "comment",
+        "42",
+        "ship-login",
+        "bea",
+        "decision-1"
+      ]
+    },
+    {
+      "argv": [
+        "issue",
+        "comment",
+        "42",
+        "ship-login",
+        "ada",
+        "decision-1",
+        "--via",
+        "lead"
+      ]
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import sys; Path(sys.argv[1]).write_text(sys.argv[2])",
+        ".opencode/agents/ada.md",
+        "model: alternate-model\n"
+      ]
+    },
+    {
+      "argv": [
+        "issue",
+        "comment",
+        "42",
+        "ship-login",
+        "ada",
+        "decision-1"
+      ]
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import sys; Path(sys.argv[1]).write_text(sys.argv[2])",
+        ".opencode/agents/ada.md",
+        "model: synth-model-9\n"
+      ]
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import sys; Path(sys.argv[1]).write_text(sys.argv[2])",
+        ".opencode/plan/ship-login.issue/decision-1.md",
+        "Changed text.\n"
+      ]
+    },
+    {
+      "argv": [
+        "issue",
+        "comment",
+        "42",
+        "ship-login",
+        "ada",
+        "decision-1"
+      ]
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 314,
+              "full_name": "demo/widget",
+              "private": true,
+              "visibility": "private",
+              "has_issues": true
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "login": "fixture-user"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2718,
+              "number": 42,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/42",
+              "body": "Human description"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--include",
+          "repositories/314/issues/42/comments?per_page=100&page=1"
+        ],
+        "replies": [
+          {
+            "stdout_json": [
+              {
+                "id": 38,
+                "body": {
+                  "$s6": "first.body"
+                },
+                "user": {
+                  "login": "fixture-user"
+                },
+                "html_url": "https://github.com/demo/widget/issues/42#issuecomment-38"
+              }
+            ],
+            "stdout_prefix": "HTTP/2.0 200 OK\n\n"
+          },
+          {
+            "stdout_json": [
+              {
+                "id": 39,
+                "body": {
+                  "$s6": "parent.body"
+                },
+                "user": {
+                  "login": "fixture-user"
+                },
+                "html_url": "https://github.com/demo/widget/issues/42#issuecomment-39"
+              }
+            ],
+            "stdout_prefix": "HTTP/2.0 200 OK\n\n"
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 38,
+              "body": {
+                "$s6": "first.body"
+              },
+              "user": {
+                "login": "fixture-user"
+              },
+              "html_url": "https://github.com/demo/widget/issues/42#issuecomment-38"
+            }
+          },
+          {
+            "stdout_json": {
+              "id": 39,
+              "body": {
+                "$s6": "parent.body"
+              },
+              "user": {
+                "login": "fixture-user"
+              },
+              "html_url": "https://github.com/demo/widget/issues/42#issuecomment-39"
+            }
+          }
+        ],
+        "repeat": true,
+        "mutation": {
+          "verb": "comment",
+          "target": "42"
+        }
+      }
+    ]
+  },
+  "s6": {
+    "first": {
+      "operation": "comment",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "### ↩️ ADA · `decision-1`\n<sub>re: critique-1</sub>\n\nText.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>",
+      "binding": "comment-only/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "issue": 42,
+      "issue_id": 2718,
+      "event": "decision-1"
+    },
+    "parent": {
+      "operation": "comment",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "### ⚙️ ADA · `critique-1`\n\nParent.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>",
+      "binding": "comment-only/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "issue": 42,
+      "issue_id": 2718,
+      "event": "critique-1"
+    }
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0,
+        "stdout": "already posted: https://github.com/demo/widget/issues/42#issuecomment-38\n"
+      },
+      {
+        "exit": 1,
+        "stderr_contains": [
+          "different input"
+        ]
+      },
+      {
+        "exit": 1,
+        "stderr_contains": [
+          "different input"
+        ]
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stderr_contains": [
+          "different input"
+        ]
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stderr_contains": [
+          "different input"
+        ]
+      }
+    ],
+    "reads": [
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ],
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ],
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ]
+    ],
+    "attempted": [
+      {
+        "verb": "comment",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "stdin_hex": {
+          "$s6": "first.wire_hex"
+        }
+      },
+      {
+        "verb": "comment",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "stdin_hex": {
+          "$s6": "parent.wire_hex"
+        }
+      }
+    ],
+    "applied": [
+      {
+        "verb": "comment",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "stdin_hex": {
+          "$s6": "first.wire_hex"
+        }
+      },
+      {
+        "verb": "comment",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "stdin_hex": {
+          "$s6": "parent.wire_hex"
+        }
+      }
+    ],
+    "absent": []
+  }
+}

@@ -26,7 +26,7 @@ Choose one per skill.
 
 1. **Vendor the folder unchanged.** Use this when the skill works in OpenCode and the fleet as written, or when a short note in our own files bridges the gap. Add it to `MSTACK_PICKS` or `PSTACK_SKILL_PICKS`. `vendor.py` copies the folder, skips `agents/` (Codex metadata), and adds the upstream `LICENSE`.
 2. **Add a principle reference file.** Use this for a short pstack `principle-*` or checklist that applies to particular roles. Add it to `PSTACK_PICKS`. `vendor.py` writes it to `principles/reference/<name without "principle-">.md` and removes the `disable-model-invocation` line. Then add one line to `kit/skills/principles/SKILL.md` under each role it applies to, saying when to read it.
-3. **Adapt it as a fleet-owned skill.** Use this when the skill depends on skills the kit does not have, on another harness's paths or tools, or on actions the fleet's permissions deny. Take it out of the pick lists, with a comment in `vendor.py` saying why, so a refresh cannot overwrite it. Rewrite `SKILL.md` for the fleet's agents. Keep the upstream `LICENSE` and end the file with a footer naming the upstream skill, the commit it was adapted from, and what changed. Current adaptations: `interrogate`, `show-me-your-work`, `create-verification-skill`.
+3. **Adapt it as a fleet-owned skill.** Use this when the skill depends on skills the kit does not have, on another harness's paths or tools, or on actions the fleet's permissions deny. Take it out of the pick lists, with a comment in `vendor.py` saying why, so a refresh cannot overwrite it. Rewrite `SKILL.md` for the fleet's agents. Keep the upstream `LICENSE` and end the file with a footer naming the upstream skill, the commit it was adapted from, and what changed. Current adaptations: `interrogate`, `show-me-your-work`, `create-verification-skill`, `issue-tracking`.
 
 Bridge small gaps in our own files (agent prompts, the principles index, `kit/AGENTS.core.md`), not in vendored files. Vendored files stay byte-identical to upstream, apart from the frontmatter line `vendor.py` removes from principles.
 
@@ -113,6 +113,21 @@ Then install into a real project, run `@fleet-setup` in OpenCode, and confirm th
 ## Migration log
 
 Add an entry for each migration: date, source commits, what was added, skipped and adapted, and why.
+
+### 2026-12-29: issue tracking
+
+Source: mattpocock/skills `4cf254e` (pin unchanged). pstack `6bece8d` had nothing suitable.
+
+- **Adapted:** `issue-tracking` uses `gh` conventions from `setup-matt-pocock-skills/issue-tracker-github.md` and issue layout from `to-tickets`. Its lifecycle, actor labels, posting script, privacy check, consent, and recovery rules are fleet-owned.
+- **Python core:** the posting logic is a Python 3 standard-library script, `kit/skills/issue-tracking/scripts/issue.py` (Python 3.10 or newer, run as `python3 -I -S`), behind the same `scripts/issue.sh` entry point. It needs `git` and `gh`, and locks state with `fcntl`. The documented commands, paths and permission patterns are unchanged.
+- **Harness:** offline tests live in `tests/issue-tracking/`: an isolated launcher (`isolate.sh`) with no network, a strict fake `gh` that records every call attempt, JSON fixture cases, and a permission-matrix check that only approximates the OpenCode matcher. No check downloads anything, and no test uses a real `gh`.
+- **Wired:** `lead`, `coordinator`, `fleet-setup`, the `project-tools` template, `fleet-tools`, and `kit/AGENTS.core.md`. Tracking stays off by default. `kit/opencode.jsonc` denies direct `gh` writes and agent use of `approve`, `enroll`, `revoke`, and `resolve` in ordinary written form. A differently written command may not match, so the script's terminal and environment guards are the backstop. They are guardrails, not isolation.
+- **S7 post format:** twelve PNG assets map to thirteen actor IDs. Both judgment-builder IDs share one image. Posts use repository-owned `raw/HEAD` image URLs, generated actor/model frames, and event-based side and parent links. A picture can show only after the assets under `.opencode/skills/issue-tracking/assets/` are committed and pushed to the repository's default branch, and nothing guarantees that alt text displays. Image rendering, alignment, anchors, and private-repository access remain unverified.
+- **Privacy and consent:** the user must approve or enroll from a terminal. Preflight verifies the current GitHub login and stops before setup creates private files when the login cannot be verified. Private state, drafts, and the user-owned denylist must be ignored and absent from the Git index. The script rereads the denylist before writes and refuses matching drafts or generated post bytes. Detection cannot identify all personal names, and it does not detect encoded, split or otherwise transformed data. Permissions and local file locks approximate isolation; they are not an OS sandbox and do not remove filesystem race or permission risks.
+- **Legacy:** pre-S7 pending records and receipts remain unchanged. Legacy `update` and `tick` refuse; new comments can use S7 format.
+- **Offline verification limits:** Vendored fixture bytes establish only the bytes present in this checkout, not upstream provenance. Fake `gh` fixtures test scripted responses only, not GitHub provenance or live behavior. Semgrep and ShellCheck were skipped. User-only A5.4 remains unchecked and merge-blocking.
+- **Skipped:** `implement-spec` (replaces `coordinator`), `to-spec` (the plan file does this), `triage` (sorts incoming requests), and `wayfinder` (tracks planning decisions only).
+- **Open:** test `gh` permission rules with chained commands in OpenCode. The manual gates stay unchecked and block merge until the user ticks them: A5.1, real project setup and skill loading; A5.2, the live permission matrix including the variable forms, run by the user in a user-controlled offline harness with a disposable checkout, a fake `gh` and no credentials; and A5.4, rendering, anchors and private-repository image access against a real test repository. Vendor logos on comments were considered and left out.
 
 ### 2026-12-28: harness recall
 

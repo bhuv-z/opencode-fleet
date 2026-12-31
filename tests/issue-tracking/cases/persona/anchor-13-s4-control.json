@@ -1,0 +1,47 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login",
+      ".opencode/plan/ship-login.issue/body.md": "#issuecomment-1234567890123\n",
+      ".opencode/agents/lead.md": "model: synth-model-9\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "open",
+        "ship-login",
+        "lead",
+        "body"
+      ],
+      "check_task": {
+        "task": "ship-login",
+        "absent": true
+      }
+    }
+  ],
+  "fake": {
+    "routes": []
+  },
+  "s6": {},
+  "expect": {
+    "commands": [
+      {
+        "exit": 1,
+        "stdout": "",
+        "stderr_contains": [
+          "issue.sh: BLOCKED: ID or card number (line "
+        ]
+      }
+    ],
+    "reads": [],
+    "attempted": [],
+    "applied": [],
+    "absent": [
+      "1234567890123"
+    ]
+  }
+}

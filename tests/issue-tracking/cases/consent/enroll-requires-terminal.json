@@ -1,0 +1,39 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/body.md": "Ship the login form.\nDone when tests pass.\n",
+      ".opencode/plan/ship-login.issue/progress.md": "Progress note for the review.\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "enroll",
+        "ship-login",
+        "42"
+      ],
+      "tty": false,
+      "stdin": "42\n"
+    }
+  ],
+  "fake": {
+    "routes": []
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 1,
+        "stdout": ""
+      }
+    ],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  },
+  "red": "command 1: exit 2, expected 1"
+}

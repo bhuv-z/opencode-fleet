@@ -1,0 +1,480 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/body.md": "Initial checklist.\n\n- [ ] **S1** Review.\n",
+      ".opencode/plan/ship-login.issue/revision.md": "Revised checklist.\n\n- [ ] **S1** Review.\n",
+      ".opencode/plan/ship-login.issue/later.md": "Another revision.\n\n- [ ] **S1** Review.\n",
+      "active-target-snapshot.py": "import json\nimport os\nimport sys\nfrom pathlib import Path\n\ntask = Path('.opencode/issue-tracking/tasks/ship-login.json')\nfake = json.loads(Path(os.environ['FAKE_GH_STATE']).read_bytes())\nsnapshot = Path('active-target-snapshot')\ncurrent = [task.read_bytes().hex(), fake['remote'], len(fake['calls'])]\nif len(sys.argv) == 2:\n    prior_task, prior_remote, prior_calls = json.loads(snapshot.read_bytes())\n    if current[:2] != [prior_task, prior_remote]:\n        raise SystemExit('task or remote bytes changed')\n    calls = fake['calls'][prior_calls:]\n    if any('mutation' in call for call in calls):\n        raise SystemExit('unexpected mutation attempt')\n    reads = [call['argv'][-1] for call in calls if call['argv'][-1].startswith('repositories/')]\n    if reads != ([sys.argv[1]] if sys.argv[1] else []):\n        raise SystemExit('exact target read missing or repeated')\nsnapshot.write_text(json.dumps(current))\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "issue",
+        "open",
+        "ship-login",
+        "ada",
+        "body"
+      ],
+      "fixture_setup": true
+    },
+    {
+      "argv": [
+        "issue",
+        "close",
+        "42",
+        "completed"
+      ],
+      "fixture_setup": true
+    },
+    {
+      "argv": [
+        "python3",
+        "active-target-snapshot.py"
+      ],
+      "no_gh": true,
+      "fixture_setup": true
+    },
+    {
+      "argv": [
+        "issue",
+        "update",
+        "42",
+        "ship-login",
+        "later"
+      ]
+    },
+    {
+      "argv": [
+        "python3",
+        "active-target-snapshot.py",
+        "repositories/314/issues/42"
+      ],
+      "no_gh": true
+    },
+    {
+      "argv": [
+        "issue",
+        "tick",
+        "42",
+        "S1"
+      ]
+    },
+    {
+      "argv": [
+        "python3",
+        "active-target-snapshot.py",
+        "repositories/314/issues/42"
+      ],
+      "no_gh": true
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 314,
+              "full_name": "demo/widget",
+              "private": true,
+              "visibility": "private",
+              "has_issues": true
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "login": "fixture-user"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_from": "issue"
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "number": 42,
+              "id": 2718,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": {
+                "$s6": "created.body"
+              },
+              "state": "open"
+            },
+            "set": {
+              "issue": {
+                "number": 42,
+                "id": 2718,
+                "title": "Ship login",
+                "user": {
+                  "login": "fixture-user"
+                },
+                "body": {
+                  "$s6": "created.body"
+                },
+                "state": "open"
+              }
+            }
+          }
+        ],
+        "mutation": {
+          "verb": "open",
+          "target": "314"
+        },
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "number": 42,
+              "id": 2718,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": {
+                "$s6": "created.body"
+              },
+              "state": "closed",
+              "state_reason": "completed"
+            },
+            "set": {
+              "issue": {
+                "number": 42,
+                "id": 2718,
+                "title": "Ship login",
+                "user": {
+                  "login": "fixture-user"
+                },
+                "body": {
+                  "$s6": "created.body"
+                },
+                "state": "closed",
+                "state_reason": "completed"
+              }
+            }
+          },
+          {
+            "stdout_json": {
+              "number": 42,
+              "id": 2718,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": {
+                "$s6": "later.body"
+              },
+              "state": "closed",
+              "state_reason": "completed"
+            },
+            "set": {
+              "issue": {
+                "number": 42,
+                "id": 2718,
+                "title": "Ship login",
+                "user": {
+                  "login": "fixture-user"
+                },
+                "body": {
+                  "$s6": "later.body"
+                },
+                "state": "closed",
+                "state_reason": "completed"
+              }
+            }
+          },
+          {
+            "stdout_json": {
+              "number": 42,
+              "id": 2718,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": {
+                "$s6": "late_tick.body"
+              },
+              "state": "closed",
+              "state_reason": "completed"
+            },
+            "set": {
+              "issue": {
+                "number": 42,
+                "id": 2718,
+                "title": "Ship login",
+                "user": {
+                  "login": "fixture-user"
+                },
+                "body": {
+                  "$s6": "late_tick.body"
+                },
+                "state": "closed",
+                "state_reason": "completed"
+              }
+            }
+          }
+        ],
+        "mutation": {
+          "verb": "close",
+          "target": "42"
+        },
+        "repeat": true
+      }
+    ]
+  },
+  "s6": {
+    "created": {
+      "operation": "open",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "title": "Ship login",
+      "human": "### ⚙️ ADA · `create`\n\nInitial checklist.\n\n- [ ] **S1** Review.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>"
+    },
+    "closed": {
+      "operation": "close",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "binding": "managed/${s6:created.op_id}",
+      "issue": 42,
+      "issue_id": 2718,
+      "reason": "completed"
+    },
+    "later": {
+      "operation": "update",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "binding": "managed/${s6:created.op_id}",
+      "issue": 42,
+      "issue_id": 2718,
+      "creation": {
+        "$s6": "created.marker"
+      },
+      "event": "later",
+      "human": "### ⚙️ ADA · `create`\n\nAnother revision.\n\n- [ ] **S1** Review.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>"
+    },
+    "late_tick": {
+      "operation": "tick",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "binding": "managed/${s6:created.op_id}",
+      "issue": 42,
+      "issue_id": 2718,
+      "creation": {
+        "$s6": "created.marker"
+      },
+      "step": "S1",
+      "human": "### ⚙️ ADA · `create`\n\nAnother revision.\n\n- [x] **S1** Review.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>"
+    }
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0,
+        "stdout": "https://github.com/demo/widget/issues/42\n"
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stdout": ""
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stdout": ""
+      },
+      {
+        "exit": 0
+      }
+    ],
+    "attempted": [
+      {
+        "verb": "open",
+        "target": "314",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "stdin_hex": {
+          "$s6": "created.wire_hex"
+        }
+      },
+      {
+        "verb": "close",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "stdin_hex": {
+          "$s6": "closed.wire_hex"
+        }
+      }
+    ],
+    "applied": [
+      {
+        "verb": "open",
+        "target": "314",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "stdin_hex": {
+          "$s6": "created.wire_hex"
+        }
+      },
+      {
+        "verb": "close",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "stdin_hex": {
+          "$s6": "closed.wire_hex"
+        }
+      }
+    ],
+    "reads": [
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ],
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ],
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ]
+    ],
+    "absent": []
+  },
+  "red": "command 5: exit 0, expected 1"
+}
