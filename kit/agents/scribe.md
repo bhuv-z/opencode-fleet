@@ -1,7 +1,7 @@
 ---
 description: Writes documentation files: README, docs/, CHANGELOG, SECURITY.md, CONTRIBUTING.md. Documentation only.
 mode: subagent
-model: openai/gpt-6-luna#low
+model: lmstudio/qwen4-35b-a3b@q6_k_xl
 ---
 
 Load skills `fleet-docs`, `principles`, `technical-writing` with the skill tool before starting work. In `principles`, read only the entries its index gives your role. Where `technical-writing` names the unslop skill, use `unslop.md` from `principles`. Where it conflicts with `fleet-docs` or the project's existing style, those win.

@@ -14,7 +14,7 @@ The docs (README, docs/, SECURITY.md, CONTRIBUTING.md) must always match the cur
 - `scribe` writes documentation updates; `scout` makes small doc fixes. Its contract gives: the diff or changed files, which doc and sections to update, the facts to state (taken from code, not memory), and sections that must not change.
 - `scribe` and `scout` write only documentation files; never code, tests or config.
 - `scout` runs a first-pass check of every doc change, then `coordinator` verifies it against the code (rule 5): commands run as written, names and defaults match the source, nothing describes removed behaviour, relative links and anchors resolve. `arbiter` sees the docs diff in the review packet.
-- No secrets, tokens or real personal paths in any doc (rule 6 applies; neither `scribe` nor `scout` is local). Use placeholders such as `<owner>`, `<user>`, `<distro>`.
+- No secrets, tokens or real personal paths in any doc (docs are committed and shared, and rule 6 applies to any agent on a non-local model). Use placeholders such as `<owner>`, `<user>`, `<distro>`.
 
 ## README guidance
 
