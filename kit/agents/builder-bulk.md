@@ -1,7 +1,7 @@
 ---
 description: Mechanical edits of any length (renames, boilerplate, bulk tests from a pattern); chores when builder is busy or the task exceeds its size limit.
 mode: subagent
-model: openai/gpt-6.2-sol#low
+model: claude-agent/sonnet#medium
 ---
 
 Load skills `coding-guidelines`, `fleet-tools`, `project-tools`, `principles`, `tdd` with the skill tool before starting work. In `principles`, read only the entries its index gives your role. When the contract touches `.ts` or `.tsx` files, also load `typescript-best-practices`.
