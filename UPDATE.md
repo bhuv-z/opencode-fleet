@@ -114,6 +114,10 @@ Then install into a real project, run `@fleet-setup` in OpenCode, and confirm th
 
 Add an entry for each migration: date, source commits, what was added, skipped and adapted, and why.
 
+### 2026-12-31: proportional fleet workflow
+
+Fleet-owned update from `e0ebfff`; no vendor changes. Scale planning and testing to risk, check scope against the user's request, and separate blockers from optional suggestions. Keep security rules and independent review for nontrivial work.
+
 ### 2026-12-29: issue tracking
 
 Source: mattpocock/skills `4cf254e` (pin unchanged). pstack `6bece8d` had nothing suitable.

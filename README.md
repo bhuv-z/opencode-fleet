@@ -83,6 +83,8 @@ Each agent's prompt names the skills it loads. `vendor.py` refreshes the vendore
 
 ### Project learning
 
+Trivial fixes get direct checks. Standard work gets a short plan, independent checks and final review. Complex or high-risk work also gets plan critique and a full test run. Security rules apply at every size.
+
 Trivial tasks skip learning. For other tasks, the lead looks up lessons before planning and records outcomes after approval. The coordinator measures results from fleet evidence; missing counters stay unknown. These are agent procedures, not background telemetry.
 
 History lives in `.opencode/harness/`. The installer ignores this directory by default. If you pass `--no-gitignore`, ignore `.opencode/harness/` yourself or recording is skipped. Delete a record to forget it.
