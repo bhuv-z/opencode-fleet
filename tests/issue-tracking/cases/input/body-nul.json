@@ -1,0 +1,34 @@
+{
+  "setup": {
+    "files": {
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/plan/ship-login.issue/title.txt": "-- Ship login: [CLI] & tests?\n",
+      ".opencode/plan/ship-login.issue/step-S2.md": {
+        "hex": "6f6b000a"
+      },
+      ".opencode/issue-denylist.txt": ""
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "open",
+        "ship-login",
+        "ada",
+        "step-S2"
+      ]
+    }
+  ],
+  "expect": {
+    "commands": [
+      {
+        "exit": 1
+      }
+    ],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  },
+  "red": "command 1: exit 2, expected 1"
+}

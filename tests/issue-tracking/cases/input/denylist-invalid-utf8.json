@@ -1,0 +1,52 @@
+{
+  "setup": {
+    "files": {
+      ".opencode/issue-denylist.txt": {
+        "hex": "ff0a"
+      }
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "close",
+        "42",
+        "completed"
+      ]
+    }
+  ],
+  "expect": {
+    "commands": [
+      {
+        "exit": 1
+      }
+    ],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  },
+  "red": "command 1: exit 0, expected 1",
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "issue",
+          "close",
+          "42",
+          "--repo",
+          "demo/widget",
+          "--reason",
+          "completed"
+        ],
+        "replies": [
+          {}
+        ],
+        "mutation": {
+          "verb": "close",
+          "target": "42"
+        }
+      }
+    ]
+  }
+}

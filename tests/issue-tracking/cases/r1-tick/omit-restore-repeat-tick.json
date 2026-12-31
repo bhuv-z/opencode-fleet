@@ -1,0 +1,537 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/revision.md": "Revised.\n\n- [ ] **S2** Second.\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "issue",
+        "tick",
+        "42",
+        "S1"
+      ],
+      "fixture_setup": true,
+      "seed_task": {
+        "version": 2,
+        "kind": "current",
+        "checkout_id": {
+          "$s6": "checkout"
+        },
+        "task": "ship-login",
+        "scope": {
+          "$s6": "first.scope"
+        },
+        "binding_id": {
+          "$s6": "creation.op_id"
+        },
+        "body": {
+          "$s6": "creation.body"
+        },
+        "body_op": {
+          "$s6": "creation.op_id"
+        },
+        "pending": null,
+        "basis": null,
+        "receipts": {
+          "${s6:creation.op_id}": {
+            "operation": "open",
+            "scope": {
+              "$s6": "creation.scope"
+            },
+            "event": {
+              "$s6": "creation.event"
+            },
+            "op_id": {
+              "$s6": "creation.op_id"
+            },
+            "payload_sha": {
+              "$s6": "creation.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": [
+              "### ⚙️ ADA · `create`\n\n",
+              "\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>"
+            ],
+            "issue": 42,
+            "issue_id": 2718,
+            "title": "Ship login"
+          }
+        },
+        "prior": []
+      },
+      "check_task": {
+        "task": "ship-login",
+        "fields": {
+          "body": {
+            "$s6": "first.body"
+          },
+          "pending": null
+        }
+      }
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import json, os, sys; path = Path(os.environ[\"FAKE_GH_STATE\"]); fake = json.loads(path.read_text()); fake.setdefault(\"remote\", {})[\"replacement\"] = dict(json.loads(sys.argv[2]), body=sys.argv[1]); path.write_text(json.dumps(fake))",
+        {
+          "$s6": "omitted.body"
+        },
+        "{\"id\": 2718, \"number\": 42, \"title\": \"Ship login\", \"user\": {\"login\": \"fixture-user\"}, \"state\": \"open\", \"html_url\": \"https://github.com/demo/widget/issues/42\"}"
+      ],
+      "no_gh": true
+    },
+    {
+      "argv": [
+        "issue",
+        "update",
+        "42",
+        "ship-login",
+        "revision"
+      ],
+      "check_task": {
+        "task": "ship-login",
+        "fields": {
+          "body": {
+            "$s6": "first.body"
+          },
+          "body_op": {
+            "$s6": "first.op_id"
+          },
+          "pending": null,
+          "basis": null,
+          "receipts": {
+            "${s6:creation.op_id}": {
+              "operation": "open",
+              "scope": {
+                "$s6": "creation.scope"
+              },
+              "event": {
+                "$s6": "creation.event"
+              },
+              "op_id": {
+                "$s6": "creation.op_id"
+              },
+              "payload_sha": {
+                "$s6": "creation.payload_sha"
+              },
+              "status": "confirmed",
+              "basis": [
+                "### ⚙️ ADA · `create`\n\n",
+                "\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>"
+              ],
+              "issue": 42,
+              "issue_id": 2718,
+              "title": "Ship login"
+            },
+            "${s6:first.op_id}": {
+              "scope": {
+                "$s6": "first.scope"
+              },
+              "event": {
+                "$s6": "first.event"
+              },
+              "op_id": {
+                "$s6": "first.op_id"
+              },
+              "payload_sha": {
+                "$s6": "first.payload_sha"
+              },
+              "operation": "tick",
+              "status": "confirmed",
+              "basis": null
+            }
+          }
+        }
+      }
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import json, os, sys; path = Path(os.environ[\"FAKE_GH_STATE\"]); fake = json.loads(path.read_text()); fake.setdefault(\"remote\", {})[\"replacement\"] = dict(json.loads(sys.argv[2]), body=sys.argv[1]); path.write_text(json.dumps(fake)); Path(sys.argv[3]).write_text(sys.argv[4], encoding=\"utf-8\")",
+        {
+          "$s6": "restored.body"
+        },
+        "{\"id\": 2718, \"number\": 42, \"title\": \"Ship login\", \"user\": {\"login\": \"fixture-user\"}, \"state\": \"open\", \"html_url\": \"https://github.com/demo/widget/issues/42\"}",
+        ".opencode/plan/ship-login.issue/revision.md",
+        "Revised.\n\n- [ ] **S1** First restored.\n- [ ] **S2** Second.\n"
+      ],
+      "no_gh": true
+    },
+    {
+      "argv": [
+        "issue",
+        "update",
+        "42",
+        "ship-login",
+        "revision"
+      ],
+      "check_task": {
+        "task": "ship-login",
+        "fields": {
+          "body": {
+            "$s6": "restored.body"
+          },
+          "pending": null,
+          "receipts.${s6:restored.op_id}.basis": [
+            "### ⚙️ ADA · `create`\n\n",
+            "\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>",
+            [
+              "S1"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import json, os, sys; path = Path(os.environ[\"FAKE_GH_STATE\"]); fake = json.loads(path.read_text()); fake.setdefault(\"remote\", {})[\"issue\"] = dict(json.loads(sys.argv[2]), body=sys.argv[1]); path.write_text(json.dumps(fake))",
+        {
+          "$s6": "restored.body"
+        },
+        "{\"id\": 2718, \"number\": 42, \"title\": \"Ship login\", \"user\": {\"login\": \"fixture-user\"}, \"state\": \"open\", \"html_url\": \"https://github.com/demo/widget/issues/42\"}"
+      ],
+      "no_gh": true
+    },
+    {
+      "argv": [
+        "issue",
+        "tick",
+        "42",
+        "S1"
+      ],
+      "check_task": {
+        "task": "ship-login",
+        "fields": {
+          "body": {
+            "$s6": "restored.body"
+          },
+          "pending": null,
+          "receipts.${s6:first.op_id}": {
+            "scope": {
+              "$s6": "first.scope"
+            },
+            "event": {
+              "$s6": "first.event"
+            },
+            "op_id": {
+              "$s6": "first.op_id"
+            },
+            "payload_sha": {
+              "$s6": "first.payload_sha"
+            },
+            "operation": "tick",
+            "status": "confirmed",
+            "basis": null
+          }
+        }
+      }
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 314,
+              "full_name": "demo/widget",
+              "private": true,
+              "visibility": "private",
+              "has_issues": true
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "login": "fixture-user"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2718,
+              "number": 42,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/42",
+              "body": {
+                "$s6": "creation.body"
+              }
+            }
+          },
+          {
+            "stdout_from": "issue"
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2718,
+              "number": 42,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/42",
+              "body": {
+                "$s6": "first.body"
+              }
+            },
+            "set": {
+              "issue": {
+                "id": 2718,
+                "number": 42,
+                "title": "Ship login",
+                "user": {
+                  "login": "fixture-user"
+                },
+                "state": "open",
+                "html_url": "https://github.com/demo/widget/issues/42",
+                "body": {
+                  "$s6": "first.body"
+                }
+              }
+            }
+          },
+          {
+            "stdout_from": "replacement"
+          }
+        ],
+        "repeat": true,
+        "mutation": {
+          "verb": "edit",
+          "target": "42"
+        }
+      }
+    ],
+    "remote": {}
+  },
+  "s6": {
+    "creation": {
+      "operation": "open",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "### ⚙️ ADA · `create`\n\n- [ ] **S1** First.\n- [ ] **S2** Second.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>",
+      "title": "Ship login"
+    },
+    "first": {
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "operation": "tick",
+      "human": "### ⚙️ ADA · `create`\n\n- [x] **S1** First.\n- [ ] **S2** Second.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>",
+      "binding": "managed/${s6:creation.op_id}",
+      "issue": 42,
+      "issue_id": 2718,
+      "creation": {
+        "$s6": "creation.marker"
+      },
+      "step": "S1"
+    },
+    "omitted": {
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "operation": "update",
+      "human": "### ⚙️ ADA · `create`\n\nRevised.\n\n- [ ] **S2** Second.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>",
+      "binding": "managed/${s6:creation.op_id}",
+      "issue": 42,
+      "issue_id": 2718,
+      "creation": {
+        "$s6": "creation.marker"
+      },
+      "event": "revision"
+    },
+    "restored": {
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "operation": "update",
+      "human": "### ⚙️ ADA · `create`\n\nRevised.\n\n- [x] **S1** First restored.\n- [ ] **S2** Second.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>",
+      "binding": "managed/${s6:creation.op_id}",
+      "issue": 42,
+      "issue_id": 2718,
+      "creation": {
+        "$s6": "creation.marker"
+      },
+      "event": "revision"
+    }
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0,
+        "stdout": ""
+      }
+    ],
+    "attempted": [
+      {
+        "verb": "edit",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "stdin_hex": {
+          "$s6": "first.wire_hex"
+        }
+      },
+      {
+        "verb": "edit",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "stdin_hex": {
+          "$s6": "restored.wire_hex"
+        }
+      }
+    ],
+    "applied": [
+      {
+        "verb": "edit",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "stdin_hex": {
+          "$s6": "first.wire_hex"
+        }
+      },
+      {
+        "verb": "edit",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "stdin_hex": {
+          "$s6": "restored.wire_hex"
+        }
+      }
+    ],
+    "absent": []
+  },
+  "red": "command 4: exit 0, expected 1"
+}

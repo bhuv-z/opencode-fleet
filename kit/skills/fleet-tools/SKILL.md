@@ -28,10 +28,12 @@ Project-specific commands (tests, lint, types, services) are in `project-tools`.
 
 ## Web access
 
-All routes are allowed: websearch, webfetch, curl/shell, and the Roamr MCP servers. Pick the one that fits the task:
+Routes are limited by the project's effective permissions (`.opencode/opencode.jsonc`): use only what those permissions allow, and never work around a denial. Within that limit: websearch, webfetch, curl/shell, and the Roamr MCP servers. Pick the one that fits the task:
 - Plain search or static pages/APIs: websearch, webfetch or curl are fine.
 - Pages that need JavaScript, clicks, pagination/"load more", forms, logins, screenshots, or that block plain fetching: use the Roamr MCP.
 - If the user asks to open, show or watch a browser: use **roamr-visible** (a Brave window). Otherwise use **roamr-headless**.
+
+GitHub posts go only through the `issue-tracking` script: never post an issue or comment through a browser, curl, webfetch or `gh` directly.
 
 Roamr MCP tips: to search, use brave_search (`query`; optional `engine`, default DuckDuckGo, and `maxResults`). Open a result with brave_open, then brave_read. Close tabs when done.
 

@@ -1,0 +1,346 @@
+{
+  "setup": {
+    "files": {
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      "driver.py": "import os\nfrom pathlib import Path\nimport runpy\nimport subprocess\nimport sys\n\nwrapper, mode, *args = sys.argv[1:]\nsecrets = Path(\"private-sentinels.txt\").read_bytes().splitlines()\nspawn = subprocess.Popen\n\ndef guarded_spawn(argv, *args, **kwargs):\n    if any(secret in os.fsencode(arg) for secret in secrets for arg in argv):\n        print(\"private child argv intercepted\", file=sys.stderr)\n        raise SystemExit(91)\n    return spawn(argv, *args, **kwargs)\n\nsubprocess.Popen = guarded_spawn\nif mode == \"identity\":\n    os.environ.update(USER=\"SyntheticPilot\", LOGNAME=\"Qz\")\nif mode in (\"fault\", \"missing\"):\n    run = subprocess.run\n    def git_config(argv, *args, **kwargs):\n        if [os.fsdecode(arg) for arg in argv] == [\"git\", \"config\", \"user.name\"]:\n            if mode == \"fault\":\n                return subprocess.CompletedProcess(argv, 128, b\"\", b\"privateGitFailureFixture\")\n            return subprocess.CompletedProcess(argv, 1, b\"\", b\"\")\n        return run(argv, *args, **kwargs)\n    subprocess.run = git_config\n\nentry = Path(wrapper).with_name(\"issue.py\")\nsys.argv = [str(entry), *args]\nrunpy.run_path(str(entry), run_name=\"__main__\")\n",
+      ".opencode/plan/ship-login.issue/case-1.md": "192.0.2.25, next\n",
+      ".opencode/plan/ship-login.issue/case-2.md": "192.0.2.25.\n",
+      ".opencode/plan/ship-login.issue/case-3.md": "::1\n",
+      ".opencode/plan/ship-login.issue/case-4.md": "2001:db8::1\n",
+      ".opencode/plan/ship-login.issue/case-5.md": "fe80::\n",
+      ".opencode/plan/ship-login.issue/case-6.md": "Versions 1.2.3 and v10.0.1.2; loopback 127.0.0.1 and wildcard 0.0.0.0.\n",
+      "private-sentinels.txt": "192.0.2.25, next\n192.0.2.25.\n::1\n2001:db8::1\nfe80::\n",
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "python3",
+        "driver.py",
+        "{issue}",
+        "normal",
+        "open",
+        "ship-login",
+        "ada",
+        "case-1"
+      ]
+    },
+    {
+      "argv": [
+        "python3",
+        "driver.py",
+        "{issue}",
+        "normal",
+        "open",
+        "ship-login",
+        "ada",
+        "case-2"
+      ]
+    },
+    {
+      "argv": [
+        "python3",
+        "driver.py",
+        "{issue}",
+        "normal",
+        "open",
+        "ship-login",
+        "ada",
+        "case-3"
+      ]
+    },
+    {
+      "argv": [
+        "python3",
+        "driver.py",
+        "{issue}",
+        "normal",
+        "open",
+        "ship-login",
+        "ada",
+        "case-4"
+      ]
+    },
+    {
+      "argv": [
+        "python3",
+        "driver.py",
+        "{issue}",
+        "normal",
+        "open",
+        "ship-login",
+        "ada",
+        "case-5"
+      ]
+    },
+    {
+      "argv": [
+        "python3",
+        "driver.py",
+        "{issue}",
+        "normal",
+        "open",
+        "ship-login",
+        "ada",
+        "case-6"
+      ]
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout": "{\"id\": 314, \"full_name\": \"demo/widget\", \"private\": true, \"visibility\": \"private\", \"has_issues\": true}\n"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout": "{\"login\": \"fixture-user\"}\n"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/1"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2719,
+              "number": 1,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": {
+                "$s6": "created.body"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/1"
+            }
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "repeat": true,
+        "mutation": {
+          "verb": "open",
+          "target": "314"
+        },
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2719,
+              "number": 1,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": {
+                "$s6": "created.body"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/1"
+            }
+          }
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "list",
+          "--repo",
+          "demo/widget",
+          "--author",
+          "@me",
+          "--state",
+          "all",
+          "--limit",
+          "500",
+          "--json",
+          "url,body",
+          "--jq",
+          "[.[] | select(.body | contains(\"<!-- fleet-issue task=ship-login -->\")) | .url][0] // empty"
+        ],
+        "replies": [
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "create",
+          "--repo",
+          "demo/widget",
+          "--title=Ship login",
+          "--body-file",
+          "-"
+        ],
+        "replies": [
+          {
+            "stdout": "https://github.com/demo/widget/issues/1\n"
+          },
+          {
+            "stdout": "https://github.com/demo/widget/issues/1\n"
+          },
+          {
+            "stdout": "https://github.com/demo/widget/issues/1\n"
+          },
+          {
+            "stdout": "https://github.com/demo/widget/issues/1\n"
+          },
+          {
+            "stdout": "https://github.com/demo/widget/issues/1\n"
+          },
+          {
+            "stdout": "https://github.com/demo/widget/issues/1\n"
+          }
+        ],
+        "mutation": {
+          "verb": "open",
+          "target": "demo/widget"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stdout": ""
+      },
+      {
+        "exit": 1,
+        "stdout": ""
+      },
+      {
+        "exit": 1,
+        "stdout": ""
+      },
+      {
+        "exit": 1,
+        "stdout": ""
+      },
+      {
+        "exit": 1,
+        "stdout": ""
+      },
+      {
+        "exit": 0,
+        "stdout": "https://github.com/demo/widget/issues/1\n",
+        "stderr": ""
+      }
+    ],
+    "attempted": [
+      {
+        "verb": "open",
+        "target": "314",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "stdin_hex": {
+          "$s6": "created.wire_hex"
+        }
+      }
+    ],
+    "applied": [
+      {
+        "verb": "open",
+        "target": "314",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "stdin_hex": {
+          "$s6": "created.wire_hex"
+        }
+      }
+    ],
+    "absent": [
+      "192.0.2.25, next",
+      "192.0.2.25.",
+      "::1",
+      "2001:db8::1",
+      "fe80::"
+    ],
+    "reads": []
+  },
+  "red": "attempted mutations differ",
+  "s6": {
+    "created": {
+      "operation": "open",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "title": "Ship login",
+      "human": "### ⚙️ ADA · `create`\n\nVersions 1.2.3 and v10.0.1.2; loopback 127.0.0.1 and wildcard 0.0.0.0.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>"
+    }
+  }
+}

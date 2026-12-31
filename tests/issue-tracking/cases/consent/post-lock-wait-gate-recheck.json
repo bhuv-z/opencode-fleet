@@ -1,0 +1,327 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/body.md": "Ship the login form.\nDone when tests pass.\n",
+      ".opencode/plan/ship-login.issue/progress.md": "Progress note for the review.\n",
+      ".opencode/plan/ship-login.issue/review.md": "Review note for the login form.\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "issue",
+        "enroll",
+        "ship-login",
+        "42"
+      ],
+      "tty": true,
+      "stdin": "42\n",
+      "capture": "enrolled"
+    },
+    {
+      "parallel": [
+        {
+          "argv": [
+            "issue",
+            "comment",
+            "42",
+            "ship-login",
+            "ada",
+            "progress"
+          ],
+          "tty": true
+        },
+        {
+          "argv": [
+            "issue",
+            "comment",
+            "42",
+            "ship-login",
+            "ada",
+            "review"
+          ],
+          "tty": true
+        }
+      ],
+      "sync": {
+        "after_wait": {
+          "metadata": {
+            "id": 314,
+            "full_name": "demo/widget",
+            "private": false,
+            "visibility": "public",
+            "has_issues": true
+          }
+        }
+      }
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout_from": "metadata"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout": "{\"login\": \"fixture-user\"}\n"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout": "{\"id\": 2718, \"number\": 42, \"title\": \"Existing login issue\", \"user\": {\"login\": \"other-user\"}, \"body\": \"Human description\", \"state\": \"open\", \"html_url\": \"https://github.com/demo/widget/issues/42\"}\n"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "set": {
+              "comments": [
+                {
+                  "id": 9,
+                  "body": {
+                    "$s6": "comment.body"
+                  },
+                  "html_url": "https://github.com/demo/widget/issues/42#issuecomment-9",
+                  "user": {
+                    "login": "fixture-user"
+                  }
+                }
+              ]
+            },
+            "block": true,
+            "stdout_json": {
+              "id": 9,
+              "body": {
+                "$s6": "comment.body"
+              },
+              "html_url": "https://github.com/demo/widget/issues/42#issuecomment-9",
+              "user": {
+                "login": "fixture-user"
+              }
+            }
+          },
+          {
+            "stdout": "{\"id\": 10, \"body\": \"**ada** (`synth-model-9`) \\u00b7 review\\n\\nReview note for the login form.\\n\\n<!-- fleet-comment task=ship-login actor=ada event=review -->\\n\", \"html_url\": \"https://github.com/demo/widget/issues/42#issuecomment-10\"}\n"
+          }
+        ],
+        "mutation": {
+          "verb": "comment",
+          "target": "42"
+        }
+      },
+      {
+        "argv": [
+          "issue",
+          "view",
+          "42",
+          "--repo",
+          "demo/widget",
+          "--json",
+          "comments",
+          "--jq",
+          "[.comments[] | select(.viewerDidAuthor and (.body | contains(\"<!-- fleet-comment task=ship-login actor=ada event=progress -->\"))) | .url][0] // empty"
+        ],
+        "replies": [
+          {
+            "stdout": ""
+          }
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "comment",
+          "42",
+          "--repo",
+          "demo/widget",
+          "--body-file",
+          "-"
+        ],
+        "mutation": {
+          "verb": "comment",
+          "target": "42"
+        },
+        "replies": [
+          {
+            "stdout": "",
+            "block": true
+          },
+          {
+            "stdout": ""
+          }
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "view",
+          "42",
+          "--repo",
+          "demo/widget",
+          "--json",
+          "comments",
+          "--jq",
+          "[.comments[] | select(.viewerDidAuthor and (.body | contains(\"<!-- fleet-comment task=ship-login actor=ada event=review -->\"))) | .url][0] // empty"
+        ],
+        "replies": [
+          {
+            "stdout": ""
+          }
+        ]
+      }
+    ],
+    "remote": {
+      "metadata": {
+        "id": 314,
+        "full_name": "demo/widget",
+        "private": true,
+        "visibility": "private",
+        "has_issues": true
+      },
+      "comments": []
+    }
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0,
+        "stdout_contains": [
+          "Existing login issue"
+        ]
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stdout": ""
+      }
+    ],
+    "attempted": [
+      {
+        "verb": "comment",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "stdin_hex": {
+          "$s6": "comment.wire_hex"
+        }
+      }
+    ],
+    "applied": [
+      {
+        "verb": "comment",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "stdin_hex": {
+          "$s6": "comment.wire_hex"
+        }
+      }
+    ],
+    "absent": [],
+    "reads": [
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ],
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ]
+    ]
+  },
+  "red": "waiter attempted a mutation before writer release",
+  "s6": {
+    "comment": {
+      "operation": "comment",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "binding": "comment-only/${s6:enrolled}",
+      "issue": 42,
+      "issue_id": 2718,
+      "human": "### ⚙️ ADA · `progress`\n\nProgress note for the review.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>",
+      "event": "progress"
+    }
+  }
+}

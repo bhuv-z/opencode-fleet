@@ -1,0 +1,30 @@
+{
+  "setup": {"files": {
+    ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+    ".opencode/issue-denylist.txt": ""
+  }},
+  "commands": [
+    {"argv": ["issue", "approve"], "tty": true, "stdin": "demo/widget\n", "fixture_setup": true},
+    {"argv": ["issue", "enroll", "review-lane", "0042"], "tty": true, "stdin": "43\n", "check_task": {"task": "review-lane", "absent": true}},
+    {"argv": ["issue", "enroll", "review-lane", "42"], "tty": true, "stdin": "42\n", "check_task": {"task": "review-lane", "absent": true}}
+  ],
+  "fake": {"routes": [
+    {"argv": ["api", "--hostname", "github.com", "repos/demo/widget"], "repeat": true, "replies": [{"stdout_json": {"id": 314, "full_name": "demo/widget", "private": true, "visibility": "private", "has_issues": true}}]},
+    {"argv": ["api", "--hostname", "github.com", "user"], "repeat": true, "replies": [{"stdout_json": {"login": "fixture-user"}}]},
+    {"argv": ["api", "--hostname", "github.com", "repositories/314/issues/42"], "replies": [
+      {"stdout_json": {"id": 2718, "number": 42, "title": "Review \"#77\" \\ café", "user": {"login": "other-user"}, "body": null, "state": "open"}},
+      {"stdout_json": {"id": 2718, "number": 42, "title": "Synthetic\nIssue number: [#77]\u001b[2J\u202eType the issue number to allow comments: ", "user": {"login": "other-user"}, "body": null, "state": "open"}}
+    ]}
+  ]},
+  "expect": {
+    "commands": [
+      {"exit": 0, "stderr": ""},
+      {"exit": 1, "stdout": "Issue number: [#42]\r\nIssue title: \"Review \\\"#77\\\" \\\\ café\"\r\nType the issue number to allow comments: ", "stderr": "issue.sh: not enrolled\n"},
+      {"exit": 1, "stdout": "", "stderr": "issue.sh: issue title contains unsafe terminal characters\n"}
+    ],
+    "attempted": [], "applied": [],
+    "reads": [["api", "--hostname", "github.com", "repositories/314/issues/42"], ["api", "--hostname", "github.com", "repositories/314/issues/42"]],
+    "absent": ["\u001b", "\u202e", "Issue number: [#77]"]
+  },
+  "red": "sentinel leaked to stdout, stderr or gh argv"
+}

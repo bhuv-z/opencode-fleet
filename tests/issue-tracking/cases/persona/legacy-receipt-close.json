@@ -1,0 +1,354 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/critique-1.md": "Text.\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "issue",
+        "close",
+        "42",
+        "completed"
+      ],
+      "seed_task": {
+        "version": 2,
+        "kind": "current",
+        "checkout_id": {
+          "$s6": "checkout"
+        },
+        "task": "ship-login",
+        "scope": {
+          "$s6": "old.scope"
+        },
+        "binding_id": {
+          "$s6": "creation.op_id"
+        },
+        "body": {
+          "$s6": "creation.body"
+        },
+        "body_op": {
+          "$s6": "creation.op_id"
+        },
+        "pending": null,
+        "basis": null,
+        "receipts": {
+          "${s6:creation.op_id}": {
+            "operation": "open",
+            "scope": {
+              "$s6": "creation.scope"
+            },
+            "event": {
+              "$s6": "creation.event"
+            },
+            "op_id": {
+              "$s6": "creation.op_id"
+            },
+            "payload_sha": {
+              "$s6": "creation.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": null,
+            "issue": 42,
+            "issue_id": 2718,
+            "title": "Ship login"
+          },
+          "${s6:old.op_id}": {
+            "operation": "comment",
+            "scope": {
+              "$s6": "old.scope"
+            },
+            "event": {
+              "$s6": "old.event"
+            },
+            "op_id": {
+              "$s6": "old.op_id"
+            },
+            "payload_sha": {
+              "$s6": "old.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": null,
+            "comment_id": 34
+          }
+        },
+        "prior": []
+      },
+      "check_task": {
+        "task": "ship-login",
+        "fields": {
+          "receipts.${s6:creation.op_id}": {
+            "operation": "open",
+            "scope": {
+              "$s6": "creation.scope"
+            },
+            "event": {
+              "$s6": "creation.event"
+            },
+            "op_id": {
+              "$s6": "creation.op_id"
+            },
+            "payload_sha": {
+              "$s6": "creation.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": null,
+            "issue": 42,
+            "issue_id": 2718,
+            "title": "Ship login"
+          },
+          "receipts.${s6:old.op_id}": {
+            "operation": "comment",
+            "scope": {
+              "$s6": "old.scope"
+            },
+            "event": {
+              "$s6": "old.event"
+            },
+            "op_id": {
+              "$s6": "old.op_id"
+            },
+            "payload_sha": {
+              "$s6": "old.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": null,
+            "comment_id": 34
+          },
+          "body": {
+            "$s6": "creation.body"
+          },
+          "receipts.${s6:close.op_id}": {
+            "operation": "close",
+            "scope": {
+              "$s6": "close.scope"
+            },
+            "event": {
+              "$s6": "close.event"
+            },
+            "op_id": {
+              "$s6": "close.op_id"
+            },
+            "payload_sha": {
+              "$s6": "close.payload_sha"
+            },
+            "status": "confirmed",
+            "basis": null
+          }
+        }
+      }
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 314,
+              "full_name": "demo/widget",
+              "private": true,
+              "visibility": "private",
+              "has_issues": true
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "login": "fixture-user"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2718,
+              "number": 42,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/42",
+              "body": {
+                "$s6": "creation.body"
+              }
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2718,
+              "number": 42,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "state": "closed",
+              "html_url": "https://github.com/demo/widget/issues/42",
+              "body": {
+                "$s6": "creation.body"
+              },
+              "state_reason": "completed"
+            }
+          }
+        ],
+        "repeat": true,
+        "mutation": {
+          "verb": "close",
+          "target": "42"
+        }
+      }
+    ]
+  },
+  "s6": {
+    "creation": {
+      "operation": "open",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "Opened by **ada** (`synth-model-9`)\n\nOriginal.",
+      "title": "Ship login"
+    },
+    "old": {
+      "operation": "comment",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "**ada** (`synth-model-9`) · critique-1\n\nLegacy note.",
+      "binding": "managed/${s6:creation.op_id}",
+      "issue": 42,
+      "issue_id": 2718,
+      "event": "critique-1"
+    },
+    "close": {
+      "operation": "close",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "reason": "completed",
+      "binding": "managed/${s6:creation.op_id}",
+      "issue": 42,
+      "issue_id": 2718
+    }
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      }
+    ],
+    "reads": [
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ]
+    ],
+    "attempted": [
+      {
+        "verb": "close",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "stdin_hex": {
+          "$s6": "close.wire_hex"
+        }
+      }
+    ],
+    "applied": [
+      {
+        "verb": "close",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "stdin_hex": {
+          "$s6": "close.wire_hex"
+        }
+      }
+    ],
+    "absent": []
+  }
+}

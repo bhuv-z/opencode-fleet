@@ -1,0 +1,22 @@
+{
+  "setup": {"files": {
+    ".gitignore": "/.opencode/issue-tracking/approval.json\n/.opencode/issue-denylist.txt\n/.opencode/plan/demo.issue/title.txt\n"
+  }},
+  "commands": [
+    {"argv": ["issue", "approve"], "tty": true, "stdin": "demo/widget\n",
+     "audit": {"forbid": ["\\.opencode", "\\.opencode/issue-denylist\\.txt", "\\.opencode/issue-tracking(?:/.*)?", "\\.opencode/plan(?:/demo\\.issue(?:/.*)?)?"]}},
+    {"argv": ["python3", "-c", "from pathlib import Path; assert not Path('.opencode').exists()"], "no_gh": true}
+  ],
+  "fake": {"routes": [
+    {"argv": ["api", "--hostname", "github.com", "repos/demo/widget"], "replies": [{"stdout_json": {"id": 314, "full_name": "demo/widget", "private": true, "visibility": "private", "has_issues": true}}]},
+    {"argv": ["api", "--hostname", "github.com", "user"], "replies": [{"stdout_json": {"login": "fixture-user"}}]}
+  ]},
+  "expect": {
+    "commands": [
+      {"exit": 1, "stderr": "issue.sh: a private local path is not ignored by Git\n"},
+      {"exit": 0, "stdout": "", "stderr": ""}
+    ],
+    "attempted": [], "applied": [], "reads": [], "absent": ["approved\r\n"]
+  },
+  "red": "command 1: private filesystem mutation before gate passed"
+}

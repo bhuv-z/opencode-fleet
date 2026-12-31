@@ -1,0 +1,191 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/progress.md": "Text.\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "issue",
+        "comment",
+        "42",
+        "ship-login",
+        "ada",
+        "progress",
+        "--via",
+        "bea"
+      ],
+      "seed_task": {
+        "version": 2,
+        "kind": "current",
+        "checkout_id": {
+          "$s6": "checkout"
+        },
+        "task": "ship-login",
+        "scope": {
+          "$s6": "scope.scope"
+        },
+        "binding_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "body": null,
+        "body_op": null,
+        "pending": null,
+        "basis": null,
+        "receipts": {},
+        "prior": []
+      },
+      "check_task": {
+        "task": "ship-login",
+        "unchanged": true
+      }
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 314,
+              "full_name": "demo/widget",
+              "private": true,
+              "visibility": "private",
+              "has_issues": true
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "login": "fixture-user"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2718,
+              "number": 42,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/42",
+              "body": "Human description"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--include",
+          "repositories/314/issues/42/comments?per_page=100&page=1"
+        ],
+        "replies": [
+          {
+            "stdout_json": [],
+            "stdout_prefix": "HTTP/2.0 200 OK\n\n"
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues/42/comments"
+        ],
+        "replies": [
+          {
+            "exit": 1,
+            "apply": false
+          }
+        ],
+        "repeat": true,
+        "mutation": {
+          "verb": "comment",
+          "target": "42"
+        }
+      }
+    ]
+  },
+  "s6": {
+    "scope": {
+      "operation": "comment",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "**ada** (`synth-model-9`) · progress\n\nLegacy note.",
+      "binding": "comment-only/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "issue": 42,
+      "issue_id": 2718,
+      "event": "progress"
+    }
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "issue.sh: cannot read actor file\n"
+      }
+    ],
+    "reads": [],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  }
+}

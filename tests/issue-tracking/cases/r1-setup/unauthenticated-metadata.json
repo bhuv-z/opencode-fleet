@@ -1,0 +1,20 @@
+{
+  "commands": [
+    {"argv": ["issue", "check"], "audit": {"forbid": ["\\.opencode(?:/.*)?"]}},
+    {"argv": ["python3", "-c", "from pathlib import Path; import json, os; state = json.loads(Path(os.environ['FAKE_GH_STATE']).read_text()); assert [c['argv'] for c in state['calls']] == [['api', '--hostname', 'github.com', 'repos/demo/widget']]; assert not Path('.opencode').exists()"]},
+    {"argv": ["issue", "closes-line", "review-lane"], "no_gh": true}
+  ],
+  "fake": {"routes": [
+    {"argv": ["api", "--hostname", "github.com", "repos/demo/widget"], "replies": [{"exit": 1, "stderr": "synthetic-auth-detail: authentication required\n"}]},
+    {"argv": ["api", "--hostname", "github.com", "user"], "replies": [{"stdout_json": {"login": "fixture-user"}}]}
+  ]},
+  "expect": {
+    "commands": [
+      {"exit": 1, "stdout": "", "stderr": "issue.sh: cannot read from GitHub\n"},
+      {"exit": 0, "stdout": "", "stderr": ""},
+      {"exit": 3, "stdout": "", "stderr": "issue.sh: issue tracking is not approved; ask the user to run approve\n"}
+    ],
+    "attempted": [], "applied": [], "reads": [], "absent": ["synthetic-auth-detail", "fixture-user"]
+  },
+  "red": "repo=demo/widget visibility=private issues_enabled=True"
+}

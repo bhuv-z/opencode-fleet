@@ -1,0 +1,21 @@
+{
+  "setup": {
+    "files": {
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/body.md": "Contact alice@example.com for details.\n"
+    }
+  },
+  "commands": [
+    {"argv": ["issue", "open", "ship-login", "ada", "body"]}
+  ],
+  "expect": {
+    "commands": [
+      {"exit": 1, "stdout": "", "stderr": "issue.sh: BLOCKED: email address (line 1)\nissue.sh: nothing was posted; rewrite the text and try again\n"}
+    ],
+    "attempted": [],
+    "applied": [],
+    "absent": ["alice@example.com"]
+  }
+}

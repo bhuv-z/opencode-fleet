@@ -1,0 +1,452 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login",
+      ".opencode/plan/ship-login.issue/body.md": "Ship the login form.\n- [ ] **Review** Run tests.\n",
+      ".opencode/plan/ship-login.issue/changed.md": "Ship a different login form.\n",
+      ".opencode/plan/ship-login.issue/progress.md": "Review café labels.\n",
+      ".opencode/agents/bea.md": "model: synth-model-9\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "issue",
+        "open",
+        "ship-login",
+        "ada",
+        "body"
+      ],
+      "fixture_setup": true
+    },
+    {
+      "argv": [
+        "issue",
+        "close",
+        "42",
+        "not-planned"
+      ],
+      "tty": true,
+      "sync": {
+        "pending": {
+          "task": "ship-login",
+          "equals": {
+            "operation": "close",
+            "expected": {
+              "author": "fixture-user",
+              "title": "Ship login",
+              "body": {
+                "$s6": "created.body"
+              },
+              "state": "closed",
+              "state_reason": "not_planned"
+            },
+            "scope": {
+              "$s6": "closed.scope"
+            },
+            "event": {
+              "$s6": "closed.event"
+            },
+            "op_id": {
+              "$s6": "closed.op_id"
+            },
+            "payload_sha": {
+              "$s6": "closed.payload_sha"
+            }
+          }
+        },
+        "kill_owner": true,
+        "owner_exit": -9
+      }
+    },
+    {
+      "argv": [
+        "issue",
+        "close",
+        "42",
+        "not-planned"
+      ]
+    },
+    {
+      "argv": [
+        "issue",
+        "resolve",
+        "ship-login",
+        "confirm"
+      ],
+      "tty": true
+    }
+  ],
+  "fake": {
+    "remote": {
+      "issue": {
+        "number": 42,
+        "id": 2718,
+        "title": "Ship login",
+        "user": {
+          "login": "fixture-user"
+        },
+        "body": "### ⚙️ ADA · `create`\n\nShip the login form.\n- [ ] **Review** Run tests.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>\n\n<!-- fleet-issue task=ship-login -->",
+        "state": "open",
+        "html_url": "https://github.com/demo/widget/issues/42"
+      }
+    },
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 314,
+              "full_name": "demo/widget",
+              "private": true,
+              "visibility": "private",
+              "has_issues": true
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "login": "fixture-user"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "number": 42,
+              "id": 2718,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": "### ⚙️ ADA · `create`\n\nShip the login form.\n- [ ] **Review** Run tests.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>\n\n<!-- fleet-issue task=ship-login -->",
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/42"
+            }
+          }
+        ],
+        "mutation": {
+          "verb": "open",
+          "target": "314"
+        }
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--include",
+          "repositories/314/issues?state=all&sort=created&direction=asc&per_page=100&page=1"
+        ],
+        "replies": [
+          {
+            "stdout_json": [
+              {
+                "number": 42,
+                "id": 2718,
+                "title": "Ship login",
+                "user": {
+                  "login": "fixture-user"
+                },
+                "body": {
+                  "$s6": "created.body"
+                },
+                "state": "open",
+                "html_url": "https://github.com/demo/widget/issues/42"
+              }
+            ],
+            "stdout_prefix": "HTTP/2.0 200 OK\n\n",
+            "set": {
+              "issue": {
+                "number": 42,
+                "id": 2718,
+                "title": "Ship login",
+                "user": {
+                  "login": "fixture-user"
+                },
+                "body": {
+                  "$s6": "created.body"
+                },
+                "state": "open",
+                "html_url": "https://github.com/demo/widget/issues/42"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_from": "issue"
+          },
+          {
+            "stdout_from": "closed"
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "number": 42,
+              "id": 2718,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": {
+                "$s6": "created.body"
+              },
+              "state": "closed",
+              "html_url": "https://github.com/demo/widget/issues/42",
+              "state_reason": "completed"
+            },
+            "park": "commit",
+            "set": {
+              "closed": {
+                "number": 42,
+                "id": 2718,
+                "title": "Ship login",
+                "user": {
+                  "login": "fixture-user"
+                },
+                "body": {
+                  "$s6": "created.body"
+                },
+                "state": "closed",
+                "html_url": "https://github.com/demo/widget/issues/42",
+                "state_reason": "completed"
+              }
+            }
+          },
+          {
+            "stdout_json": {
+              "number": 42,
+              "id": 2718,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": "### ⚙️ ADA · `create`\n\nShip the login form.\n- [ ] **Review** Run tests.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>\n\n<!-- fleet-issue task=ship-login -->",
+              "state": "closed",
+              "html_url": "https://github.com/demo/widget/issues/42",
+              "state_reason": "completed"
+            },
+            "apply": false
+          }
+        ],
+        "mutation": {
+          "verb": "close",
+          "target": "42"
+        }
+      }
+    ]
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": -9
+      },
+      {
+        "exit": 1
+      },
+      {
+        "exit": 1
+      }
+    ],
+    "attempted": [
+      {
+        "verb": "open",
+        "target": "314",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "stdin_hex": {
+          "$s6": "created.wire_hex"
+        }
+      },
+      {
+        "verb": "close",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "stdin_hex": {
+          "$s6": "closed.wire_hex"
+        }
+      }
+    ],
+    "applied": [
+      {
+        "verb": "open",
+        "target": "314",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "stdin_hex": {
+          "$s6": "created.wire_hex"
+        }
+      },
+      {
+        "verb": "close",
+        "target": "42",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "PATCH",
+          "--input",
+          "-",
+          "repositories/314/issues/42"
+        ],
+        "stdin_hex": {
+          "$s6": "closed.wire_hex"
+        }
+      }
+    ],
+    "reads": [
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "--include",
+        "repositories/314/issues?state=all&sort=created&direction=asc&per_page=100&page=1"
+      ],
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ],
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ],
+      [
+        "api",
+        "--hostname",
+        "github.com",
+        "repositories/314/issues/42"
+      ]
+    ],
+    "absent": [
+      "Review café labels.",
+      "gh-private-sentinel"
+    ]
+  },
+  "s6": {
+    "created": {
+      "operation": "open",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "title": "Ship login",
+      "human": "### ⚙️ ADA · `create`\n\nShip the login form.\n- [ ] **Review** Run tests.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>"
+    },
+    "closed": {
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "operation": "close",
+      "binding": "managed/${s6:created.op_id}",
+      "issue": 42,
+      "issue_id": 2718,
+      "reason": "not_planned"
+    }
+  },
+  "red": "pending intent differs while fake gh parked"
+}

@@ -4,8 +4,8 @@
 Find your role below. Each role is an OpenCode agent in `.opencode/agents/`; its model is set there. Permissions are shared by all agents and live in `.opencode/opencode.jsonc`. Choose agents by ID, never by model.
 
 ROLES
-- `lead` (main session): drafts the plan, sends it with the critique to `arbiter`, hands the final plan to `coordinator`, forwards the review packet to `arbiter`, talks to the user, commits after approval. Does not implement or run steps, except trivial tasks.
-- `arbiter`: decides the plan, and does the final review of every change whichever agent built it, including changes touching auth, secrets handling, input validation, shell/subprocess calls or file system access. Called only by `lead`: for plan decisions (1d), stuck problems (2h) and final review (3).
+- `lead` (main session): owns scope, drafts the plan, requests plan review when required, hands the final plan to `coordinator`, forwards the review packet to `arbiter`, talks to the user, commits after approval. Does not implement or run steps, except trivial tasks.
+- `arbiter`: decides contested or complex plans and high-risk work, and reviews every nontrivial change. Called only by `lead`: for plan decisions (1d), check changes (2f), stuck problems (2h), final review (3) and trivial commit approval (rule 8).
 - `critic`: critiques the lead's draft plan and makes proposals.
 - `coordinator`: carries out the final plan: writes contracts, dispatches workers, verifies each step, writes the review packet. Never edits code.
 - Builders: implement exactly what the contract says.
@@ -25,6 +25,7 @@ Fleet skills:
 - `harness-recall` and `harness-reflection`: `lead` retrieves project lessons and records approved outcomes.
 - `harness-evaluation`: `coordinator` measures outcomes.
 - `harness-refinement`: `lead` compares plans using existing evidence only; `coordinator` handles probes and repeated failures. The 2h path runs nothing extra and does not reset the escalation limit. Approved experiments remain separate.
+- `issue-tracking`: `lead` and `coordinator` mirror a task to a GitHub issue, only when `project-tools` asks for it or the user asks; the setting only requests tracking, and posting starts after the user approves in their own terminal. Nobody else posts, and nobody posts except through its script.
 - `fleet-workflow`: routing, workflow steps and rules 1-17.
 - `coding-guidelines`: how to write and change code.
 - `fleet-docs`: documentation and README rules.
@@ -67,6 +68,8 @@ Respond terse like smart caveman. All technical substance stay. Only fluff die.
 ## Security (top priority)
 
 Security applies to every task and overrides all other rules here, including delegation priority. If a task conflicts with it, stop and ask.
+
+Choose the simplest solution that meets the user's requirements and protects against credible failures. Before adding a security subsystem, name the asset, trust boundary, failure scenario and impact. Explain why a simpler control falls short and what risk remains. If the boundary is unclear, ask rather than assuming trust.
 
 - Never put secrets, credentials, .env contents or private code into queries to remote services (deepwiki, context7, web search). Delegating private code to the agents above is allowed; secrets still never go to non-local models (rule 6).
 - Never hardcode secrets. Validate untrusted input and use parameterized queries.

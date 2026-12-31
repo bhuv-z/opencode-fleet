@@ -1,0 +1,41 @@
+{
+  "setup": {"files": {
+    ".gitignore": "/.opencode/plan/*.issue/*\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n!/.opencode/plan/review-lane.issue/review-7.md\n",
+    ".opencode/issue-denylist.txt": "",
+    ".opencode/plan/review-lane.issue/title.txt": "Review lane\n",
+    ".opencode/plan/review-lane.issue/review-7.md": "Review the sample.\n",
+    ".opencode/agents/lead.md": "model: synth-model-9\n"
+  }},
+  "commands": [
+    {"argv": ["issue", "approve"], "tty": true, "stdin": "demo/widget\n", "capture": "approval"},
+    {"argv": ["python3", "-c", "from pathlib import Path; root = Path('.opencode/issue-tracking'); assert not (root / 'locks/task-review-lane.lock').exists(); assert not (root / 'tasks/review-lane.json').exists()"], "fixture_setup": true},
+    {"argv": ["issue", "open", "review-lane", "lead", "review-7"], "check_task": {"task": "review-lane", "absent": true},
+     "audit": {"forbid": ["\\.opencode/plan/review-lane\\.issue(?:/.*)?", "\\.opencode/issue-denylist\\.txt", "\\.opencode/issue-tracking/locks/task-review-lane\\.lock", "\\.opencode/issue-tracking/tasks/(?:review-lane\\.json|\\.review-lane\\.json\\.[0-9a-f]{16}\\.tmp)"]}},
+    {"argv": ["python3", "-c", "from pathlib import Path; root = Path('.opencode/issue-tracking'); assert not (root / 'locks/task-review-lane.lock').exists(); assert not list(root.rglob('*.tmp'))"]}
+  ],
+  "fake": {"routes": [
+    {"argv": ["api", "--hostname", "github.com", "repos/demo/widget"], "repeat": true, "replies": [{"stdout_json": {"id": 314, "full_name": "demo/widget", "private": true, "visibility": "private", "has_issues": true}}]},
+    {"argv": ["api", "--hostname", "github.com", "user"], "repeat": true, "replies": [{"stdout_json": {"login": "fixture-user"}}]},
+    {
+      "argv": ["api", "--hostname", "github.com", "--method", "POST", "--input", "-", "repositories/314/issues"],
+      "mutation": {"verb": "open", "target": "314"},
+      "replies": [{"stdout_json": {"id": 2719, "number": 1, "title": "Review lane", "user": {"login": "fixture-user"}, "body": {"$s6": "post.body"}, "state": "open"}}]
+    }
+  ]},
+  "s6": {"post": {
+    "operation": "open", "task": "review-lane", "repo_id": 314, "login": "fixture-user",
+    "generation": {"$s6": "approval"},
+    "title": "Review lane",
+    "human": "<img src=\"https://github.com/demo/widget/raw/HEAD/.opencode/skills/issue-tracking/assets/lead.png\" alt=\"lead\" width=\"140\" align=\"left\">\n\n### ⚙️ LEAD · `create`\n\nReview the sample.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>lead</code></sub>"
+  }},
+  "expect": {
+    "commands": [
+      {"exit": 0, "stderr": ""},
+      {"exit": 0, "stdout": "", "stderr": ""},
+      {"exit": 1, "stdout": "", "stderr": "issue.sh: a private local path is not ignored by Git\n"},
+      {"exit": 0, "stdout": "", "stderr": ""}
+    ],
+    "attempted": [], "applied": [], "reads": [], "absent": []
+  },
+  "red": "command 3: private filesystem mutation before gate passed"
+}

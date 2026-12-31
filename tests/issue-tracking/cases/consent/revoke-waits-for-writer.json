@@ -1,0 +1,333 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/body.md": "Ship the login form.\nDone when tests pass.\n",
+      ".opencode/plan/ship-signup.issue/title.txt": "Ship signup\n",
+      ".opencode/plan/ship-signup.issue/body.md": "Ship the signup form.\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "parallel": [
+        {
+          "argv": [
+            "issue",
+            "open",
+            "ship-login",
+            "ada",
+            "body"
+          ],
+          "tty": true
+        },
+        {
+          "argv": [
+            "issue",
+            "revoke"
+          ],
+          "tty": true
+        }
+      ],
+      "sync": {}
+    },
+    {
+      "argv": [
+        "issue",
+        "open",
+        "ship-signup",
+        "ada",
+        "body"
+      ],
+      "tty": true
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout_from": "metadata"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout": "{\"login\": \"fixture-user\"}\n"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/42"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2718,
+              "number": 42,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": {
+                "$s6": "created.body"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/42"
+            }
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repositories/314/issues/43"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "stdout": "{\"id\": 2719, \"number\": 43, \"title\": \"Ship signup\", \"user\": {\"login\": \"fixture-user\"}, \"body\": \"### \\u2699\\ufe0f ADA \\u00b7 `create`\\n\\nShip the signup form.\\n\\n<br clear=\\\"all\\\">\\n\\n---\\n<sub>\\ud83d\\udd29 <i><b>Model:</b> synth-model-9</i> \\u00b7 <b>unit</b> <code>ada</code></sub>\\n\\n<!-- fleet-issue task=ship-signup -->\\n\", \"state\": \"open\", \"html_url\": \"https://github.com/demo/widget/issues/43\"}\n"
+          }
+        ]
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "repeat": true,
+        "replies": [
+          {
+            "block": true,
+            "stdout_json": {
+              "id": 2718,
+              "number": 42,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": {
+                "$s6": "created.body"
+              },
+              "state": "open",
+              "html_url": "https://github.com/demo/widget/issues/42"
+            }
+          },
+          {
+            "stdout": "{\"id\": 2719, \"number\": 43, \"title\": \"Ship signup\", \"user\": {\"login\": \"fixture-user\"}, \"body\": \"### \\u2699\\ufe0f ADA \\u00b7 `create`\\n\\nShip the signup form.\\n\\n<br clear=\\\"all\\\">\\n\\n---\\n<sub>\\ud83d\\udd29 <i><b>Model:</b> synth-model-9</i> \\u00b7 <b>unit</b> <code>ada</code></sub>\\n\\n<!-- fleet-issue task=ship-signup -->\\n\", \"state\": \"open\", \"html_url\": \"https://github.com/demo/widget/issues/43\"}\n"
+          }
+        ],
+        "mutation": {
+          "verb": "open",
+          "target": "314"
+        }
+      },
+      {
+        "argv": [
+          "issue",
+          "list",
+          "--repo",
+          "demo/widget",
+          "--author",
+          "@me",
+          "--state",
+          "all",
+          "--limit",
+          "500",
+          "--json",
+          "url,body",
+          "--jq",
+          "[.[] | select(.body | contains(\"<!-- fleet-issue task=ship-login -->\")) | .url][0] // empty"
+        ],
+        "replies": [
+          {
+            "stdout": ""
+          }
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "create",
+          "--repo",
+          "demo/widget",
+          "--title=Ship login",
+          "--body-file",
+          "-"
+        ],
+        "mutation": {
+          "verb": "open",
+          "target": "demo/widget"
+        },
+        "replies": [
+          {
+            "stdout": "https://github.com/demo/widget/issues/42\n",
+            "block": true
+          }
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "list",
+          "--repo",
+          "demo/widget",
+          "--author",
+          "@me",
+          "--state",
+          "all",
+          "--limit",
+          "500",
+          "--json",
+          "url,body",
+          "--jq",
+          "[.[] | select(.body | contains(\"<!-- fleet-issue task=ship-signup -->\")) | .url][0] // empty"
+        ],
+        "replies": [
+          {
+            "stdout": ""
+          }
+        ]
+      },
+      {
+        "argv": [
+          "issue",
+          "create",
+          "--repo",
+          "demo/widget",
+          "--title=Ship signup",
+          "--body-file",
+          "-"
+        ],
+        "mutation": {
+          "verb": "open",
+          "target": "demo/widget"
+        },
+        "replies": [
+          {
+            "stdout": "https://github.com/demo/widget/issues/43\n"
+          }
+        ]
+      }
+    ],
+    "remote": {
+      "metadata": {
+        "id": 314,
+        "full_name": "demo/widget",
+        "private": true,
+        "visibility": "private",
+        "has_issues": true
+      }
+    }
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stdout": ""
+      }
+    ],
+    "attempted": [
+      {
+        "verb": "open",
+        "target": "314",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "stdin_hex": {
+          "$s6": "created.wire_hex"
+        }
+      }
+    ],
+    "applied": [
+      {
+        "verb": "open",
+        "target": "314",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "stdin_hex": {
+          "$s6": "created.wire_hex"
+        }
+      }
+    ],
+    "absent": [],
+    "reads": []
+  },
+  "red": "waiter exited before writer release",
+  "s6": {
+    "created": {
+      "operation": "open",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "title": "Ship login",
+      "human": "### ⚙️ ADA · `create`\n\nShip the login form.\nDone when tests pass.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>ada</code></sub>"
+    }
+  }
+}

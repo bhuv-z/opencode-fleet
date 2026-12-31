@@ -1,0 +1,32 @@
+{
+  "setup": {
+    "files": {
+      ".opencode/agents/ada.md": "model: synth-model-9\n",
+      ".opencode/plan/ship-login.issue/title.txt": "-- Ship login: [CLI] & tests?\n",
+      ".opencode/plan/ship-login.issue/step-S2.md": "Ship the login form.\n\nKeep `--dry-run` literal.\n",
+      ".opencode/issue-denylist.txt": ""
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "open",
+        "ship-login",
+        "ada",
+        "/synthetic/step-S2.md"
+      ]
+    }
+  ],
+  "expect": {
+    "commands": [
+      {
+        "exit": 1
+      }
+    ],
+    "attempted": [],
+    "applied": [],
+    "absent": []
+  },
+  "red": "command 1: exit 2, expected 1"
+}

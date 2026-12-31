@@ -1,0 +1,243 @@
+{
+  "setup": {
+    "files": {
+      ".gitignore": "/.opencode/plan/*.issue/\n/.opencode/issue-denylist.txt\n/.opencode/issue-tracking/\n",
+      ".opencode/issue-denylist.txt": "",
+      ".opencode/plan/ship-login.issue/title.txt": "Ship login\n",
+      ".opencode/plan/ship-login.issue/body.md": "Body.\n",
+      ".opencode/agents/lead.md": "model: synth-model-9\n",
+      "drift.py": "import json\nimport os\nfrom pathlib import Path\nimport runpy\nimport subprocess\nimport sys\n\nwrapper, operation, *args = sys.argv[1:]\noriginal = subprocess.run\nuser_reads = 0\ninjected = False\nfake = Path(os.environ[\"FAKE_GH_STATE\"])\ntask = Path(\".opencode/issue-tracking/tasks/ship-login.json\")\ndenylist = Path(\".opencode/issue-denylist.txt\")\n\n\ndef intercept(argv, *args, **kwargs):\n    global user_reads, injected\n    result = original(argv, *args, **kwargs)\n    if list(argv[1:]) == [\"api\", \"--hostname\", \"github.com\", \"user\"]:\n        user_reads += 1\n        if user_reads == 3:\n            pending = json.loads(task.read_bytes())[\"pending\"]\n            if (result.returncode or pending[\"operation\"] != operation\n                    or \"<b>unit</b>\" not in pending[\"expected\"][\"body\"]\n                    or denylist.read_bytes() != b\"\"):\n                raise RuntimeError(\"last user lookup lacks the expected persisted intent\")\n            denylist.write_bytes(b\"unit\\n\")\n            injected = True\n    return result\n\n\nsubprocess.run = intercept\nentry = Path(wrapper).with_name(\"issue.py\")\nsys.argv = [str(entry), operation, *args]\ntry:\n    runpy.run_path(str(entry), run_name=\"__main__\")\nfinally:\n    calls = json.loads(fake.read_bytes())[\"calls\"]\n    if not injected or user_reads != 3 or any(\"mutation\" in call for call in calls):\n        raise RuntimeError(\"last-user injection or zero-attempt observation failed\")\n    Path(\"last-user-observed\").touch(exist_ok=False)\n"
+    }
+  },
+  "commands": [
+    {
+      "argv": [
+        "issue",
+        "approve"
+      ],
+      "tty": true,
+      "stdin": "demo/widget\n",
+      "capture": "approval"
+    },
+    {
+      "argv": [
+        "python3",
+        "drift.py",
+        "{issue}",
+        "open",
+        "ship-login",
+        "lead",
+        "body"
+      ],
+      "check_task": {
+        "task": "ship-login",
+        "absent": true
+      }
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import sys; assert Path('last-user-observed').is_file(); assert Path(sys.argv[1]).read_bytes() == b'unit\\n'",
+        ".opencode/issue-denylist.txt"
+      ],
+      "fixture_setup": true
+    },
+    {
+      "argv": [
+        "python3",
+        "-c",
+        "from pathlib import Path; import sys; p = Path(sys.argv[1]); assert p.read_bytes() == b'unit\\n'; p.write_bytes(b'')",
+        ".opencode/issue-denylist.txt"
+      ]
+    },
+    {
+      "argv": [
+        "issue",
+        "open",
+        "ship-login",
+        "lead",
+        "body"
+      ],
+      "check_task": {
+        "task": "ship-login",
+        "fields": {
+          "pending": null
+        }
+      }
+    }
+  ],
+  "fake": {
+    "routes": [
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "repos/demo/widget"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 314,
+              "full_name": "demo/widget",
+              "private": true,
+              "visibility": "private",
+              "has_issues": true
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "user"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "login": "fixture-user"
+            }
+          }
+        ],
+        "repeat": true
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "replies": [
+          {
+            "stdout_json": {
+              "id": 2719,
+              "number": 1,
+              "title": "Ship login",
+              "user": {
+                "login": "fixture-user"
+              },
+              "body": {
+                "$s6": "post.body"
+              },
+              "state": "open"
+            }
+          }
+        ],
+        "repeat": true,
+        "mutation": {
+          "verb": "open",
+          "target": "314"
+        }
+      },
+      {
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--include",
+          "repositories/314/issues?state=all&sort=created&direction=asc&per_page=100&page=1"
+        ],
+        "replies": [
+          {
+            "stdout_json": [],
+            "stdout_prefix": "HTTP/2.0 200 OK\n\n"
+          }
+        ],
+        "repeat": true
+      }
+    ]
+  },
+  "s6": {
+    "post": {
+      "operation": "open",
+      "task": "ship-login",
+      "repo_id": 314,
+      "login": "fixture-user",
+      "generation": {
+        "$s6": "approval"
+      },
+      "human": "<img src=\"https://github.com/demo/widget/raw/HEAD/.opencode/skills/issue-tracking/assets/lead.png\" alt=\"lead\" width=\"140\" align=\"left\">\n\n### ⚙️ LEAD · `create`\n\nBody.\n\n<br clear=\"all\">\n\n---\n<sub>🔩 <i><b>Model:</b> synth-model-9</i> · <b>unit</b> <code>lead</code></sub>",
+      "title": "Ship login"
+    }
+  },
+  "expect": {
+    "commands": [
+      {
+        "exit": 0
+      },
+      {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "issue.sh: a denylist term matches the generated footer; nothing was posted\n"
+      },
+      {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "exit": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "exit": 0,
+        "stdout": "https://github.com/demo/widget/issues/1\n",
+        "stderr": ""
+      }
+    ],
+    "reads": [],
+    "attempted": [
+      {
+        "verb": "open",
+        "target": "314",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "stdin_hex": {
+          "$s6": "post.wire_hex"
+        }
+      }
+    ],
+    "applied": [
+      {
+        "verb": "open",
+        "target": "314",
+        "argv": [
+          "api",
+          "--hostname",
+          "github.com",
+          "--method",
+          "POST",
+          "--input",
+          "-",
+          "repositories/314/issues"
+        ],
+        "stdin_hex": {
+          "$s6": "post.wire_hex"
+        }
+      }
+    ],
+    "absent": [
+      "unit",
+      "line "
+    ]
+  },
+  "red": "unexpected task record"
+}
