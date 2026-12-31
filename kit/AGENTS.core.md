@@ -22,6 +22,10 @@ ROLES
 Detailed rules live in OpenCode skills in `.opencode/skills/`. Load a skill with the `skill` tool before the work it covers; your agent prompt names yours; load only those. References such as "rule 6", "step 2h" or "ROUTING" point to `fleet-workflow`.
 
 Fleet skills:
+
+- `harness-recall` and `harness-reflection`: `lead` retrieves project lessons and records approved outcomes.
+- `harness-refinement`: `lead` compares plans; `coordinator` handles probes and repeated failures. `harness-evaluation`: `coordinator` measures outcomes.
+- `issue-tracking`: `lead` and `coordinator` mirror a task to a GitHub issue, only when `project-tools` turns it on or the user asks. Nobody else posts, and nobody posts except through its script.
 - `fleet-workflow`: routing, workflow steps and rules 1-17.
 - `coding-guidelines`: how to write and change code.
 - `fleet-docs`: documentation and README rules.

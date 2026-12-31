@@ -55,6 +55,19 @@
     { "action": "roamr-visible_*", "resource": "*", "effect": "deny" },
     { "action": "external_directory", "resource": "*", "effect": "deny" },
     { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
+    // GitHub writes go through issue-tracking/scripts/issue.sh, which checks for private
+    // data. Keep these above the path rules: later rules win, so those still apply.
+    { "action": "shell", "resource": "gh *", "effect": "deny" },
+    { "action": "shell", "resource": "gh issue view *", "effect": "allow" },
+    { "action": "shell", "resource": "gh issue list*", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr view*", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr list*", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr diff*", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr checks*", "effect": "allow" },
+    { "action": "shell", "resource": "gh pr create*", "effect": "ask" },
+    // Other ways to reach GitHub with the user's login.
+    { "action": "shell", "resource": "*api.github.com*", "effect": "deny" },
+    { "action": "shell", "resource": "git credential*", "effect": "deny" },
     { "action": "shell", "resource": "* ~*", "effect": "deny" },
     { "action": "shell", "resource": "*=~*", "effect": "deny" },
     { "action": "shell", "resource": "*$HOME*", "effect": "deny" },

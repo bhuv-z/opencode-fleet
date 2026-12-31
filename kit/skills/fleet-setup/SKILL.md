@@ -23,6 +23,8 @@ Run each check command once to confirm it works as written. If one fails for a r
 
 Replace every TODO in `.opencode/skills/project-tools/SKILL.md` with what you found. Commands must run from the project root exactly as written. Add the semgrep config for each language (`p/python`, `p/javascript`, `p/typescript`, `p/golang` and so on).
 
+Issue tracking stays off unless the user asks for it. If they do, run `bash .opencode/skills/issue-tracking/scripts/issue.sh check`, tell them the repository and whether it is public, and set the line to `Issue tracking: on (GitHub)` once they confirm. Add the line if an older `project-tools` lacks it.
+
 ## 3. Project section of AGENTS.md
 
 Below the `<!-- fleet:end -->` marker, add only what is true for this project alone:

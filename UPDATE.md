@@ -26,7 +26,7 @@ Choose one per skill.
 
 1. **Vendor the folder unchanged.** Use this when the skill works in OpenCode and the fleet as written, or when a short note in our own files bridges the gap. Add it to `MSTACK_PICKS` or `PSTACK_SKILL_PICKS`. `vendor.py` copies the folder, skips `agents/` (Codex metadata), and adds the upstream `LICENSE`.
 2. **Add a principle reference file.** Use this for a short pstack `principle-*` or checklist that applies to particular roles. Add it to `PSTACK_PICKS`. `vendor.py` writes it to `principles/reference/<name without "principle-">.md` and removes the `disable-model-invocation` line. Then add one line to `kit/skills/principles/SKILL.md` under each role it applies to, saying when to read it.
-3. **Adapt it as a fleet-owned skill.** Use this when the skill depends on skills the kit does not have, on another harness's paths or tools, or on actions the fleet's permissions deny. Take it out of the pick lists, with a comment in `vendor.py` saying why, so a refresh cannot overwrite it. Rewrite `SKILL.md` for the fleet's agents. Keep the upstream `LICENSE` and end the file with a footer naming the upstream skill, the commit it was adapted from, and what changed. Current adaptations: `interrogate`, `show-me-your-work`, `create-verification-skill`.
+3. **Adapt it as a fleet-owned skill.** Use this when the skill depends on skills the kit does not have, on another harness's paths or tools, or on actions the fleet's permissions deny. Take it out of the pick lists, with a comment in `vendor.py` saying why, so a refresh cannot overwrite it. Rewrite `SKILL.md` for the fleet's agents. Keep the upstream `LICENSE` and end the file with a footer naming the upstream skill, the commit it was adapted from, and what changed. Current adaptations: `interrogate`, `show-me-your-work`, `create-verification-skill`, `issue-tracking`.
 
 Bridge small gaps in our own files (agent prompts, the principles index, `kit/AGENTS.core.md`), not in vendored files. Vendored files stay byte-identical to upstream, apart from the frontmatter line `vendor.py` removes from principles.
 
@@ -113,6 +113,19 @@ Then install into a real project, run `@fleet-setup` in OpenCode, and confirm th
 ## Migration log
 
 Add an entry for each migration: date, source commits, what was added, skipped and adapted, and why.
+
+### 2026-12-29: issue tracking
+
+Source: mattpocock/skills `4cf254e` (pin unchanged). pstack `6bece8d` had nothing suitable.
+
+- **Adapted:** `issue-tracking` takes its `gh` conventions from `setup-matt-pocock-skills/issue-tracker-github.md` and its issue layout from `to-tickets`. The lifecycle, actor labels, posting script and privacy check are new, because no upstream skill follows a task from plan to done.
+- **Wired:** `lead`, `coordinator`, `fleet-setup` and the `project-tools` template (off by default). `kit/opencode.jsonc` denies direct `gh` writes so that posts pass the privacy check.
+- **Skipped:** `implement-spec` (replaces `coordinator`), `to-spec` (the plan file does this), `triage` (sorts incoming requests), `wayfinder` (tracks planning decisions only).
+- **Open:** test the script against real GitHub, and the `gh` rules with chained commands in OpenCode. Vendor logos on comments were considered and left out.
+
+### 2026-12-22: project learning
+
+Fleet originals inspired by the Harness² methodology (no upstream code or commit imported; vendor pins unchanged). Added `harness-recall`, `harness-refinement`, `harness-evaluation` and `harness-reflection`. Integrated bounded strategy comparison and project-local evidence into the existing workflow. Skipped the upstream executor and plugin to keep routing and approval with the fleet.
 
 ### 2026-12-19: pstack round two
 
